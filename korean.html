@@ -225,12 +225,12 @@ const NONLIT=[
 const SETS={vocab:{name:'어휘',items:VOCAB},grammar:{name:'문법',items:GRAMMAR},lit:{name:'문학',items:LIT},nonlit:{name:'비문학',items:NONLIT}};
 
 /* ============ 저장 ============ */
-const KEY='ppurion_korean_v1';const API=null;
+const KEY='ppurion_korean_v1';const API='https://script.google.com/macros/s/AKfycbylrIw-6sXtMfcQ2JR0He5ejlAESVT3AKIpSCIaTs3IxpscagIK5XU6XWWq73JIJo3dvg/exec';
 let DB={name:'',records:[]};
 try{const raw=localStorage.getItem(KEY);if(raw)DB=Object.assign(DB,JSON.parse(raw))}catch(e){}
 try{const en=JSON.parse(localStorage.getItem('ppurion_daily_v1')||'{}');if(!DB.name&&en.name)DB.name=en.name}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
-async function sync(rec){if(!API)return;try{await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})}catch(e){}}
+async function sync(rec){if(!API)return;const w=rec.items.filter(i=>!i.ok);const S=SETS[rec.set];const p={date:rec.date,student:rec.student,subject:'국어',area:S.name,setId:rec.setId,score:rec.score,total:rec.total,sec:rec.sec,wrong:w.map(i=>{const it=S.items.find(x=>x.id===i.id);return it?it.kind:i.id}).join(', '),weak:[...new Set(w.map(i=>i.type))].join(', ')};try{await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)})}catch(e){}}
 
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -319,7 +319,7 @@ function renderRecords(){const m={};DB.records.forEach(r=>{(m[r.date]=m[r.date]|
    <p class="note" style="margin:-6px 0 8px">학습한 날 ${ds.length}일</p>${top.length?`<p style="margin:4px 0"><span class="tag">약한 포인트</span>${top.map(([t,n])=>esc(t)+' '+n+'회').join(', ')}</p>`:''}</div>`}).join('')}
  app.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">국어 기록 ${DB.name?'· '+esc(DB.name):''}</h2>
  <div class="seg" role="group" aria-label="보기 단위"><button data-v="day" aria-pressed="${recView==='day'}">일별</button><button data-v="week" aria-pressed="${recView==='week'}">주별</button></div></div>${body}</section>
- <section class="card"><p class="note" style="margin:0 0 10px">기록은 문제를 다 풀면 자동 저장돼요. 시범 버전은 이 기기에 저장돼요.</p>
+ <section class="card"><p class="note" style="margin:0 0 10px">기록은 문제를 다 풀면 자동 저장돼요. 이 기기에도 저장되고, 결과는 원장님 기록부(뿌리온 구글 시트)로 자동 전송돼요.</p>
  <div class="row"><button class="btn ghost" id="demo">예시 기록 채우기 (시연용)</button><button class="btn ghost" id="clr">기록 지우기</button></div>
  ${showClear?`<div class="dlg">국어 기록을 모두 지울까요? 되돌릴 수 없어요.<div class="row" style="margin-top:8px"><button class="btn" id="yes" style="background:var(--red);color:#fff">지우기</button><button class="btn ghost" id="no">취소</button></div></div>`:''}</section>`;
  app.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{recView=b.dataset.v;renderRecords()}));
