@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>뿌리온 레벨테스트 결과 리포트</title>
+<style>
+:root{color-scheme:light;--bg:#f3f3ee;--card:#fff;--ink:#141414;--sub:#666;--line:#e3e3dc;--lime:#E4F53C;--red:#FF2D2D;--ok:#2f7d1e;--soft:#f7f9dc}
+*{box-sizing:border-box;min-width:0}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+input,textarea{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+header.top{background:#111;color:#fff;padding:22px 16px 26px}
+header .in,.wrap{max-width:760px;margin:0 auto}
+.wrap{padding:0 16px 56px}
+.logo{font-weight:900;font-size:20px}.logo b{color:var(--lime)}
+header h1{font-size:26px;line-height:1.3;margin:10px 0 4px}
+header p{margin:0;color:#bbb}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-top:16px}
+h2{font-size:20px;margin:0}
+.sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sh .ic{flex:0 0 44px;height:44px;border-radius:12px;background:var(--lime);border:1.5px solid #111;display:grid;place-items:center;font-weight:900;font-size:19px}
+.sh .meta{flex:1}.sh .meta small{color:var(--sub);display:block}
+.score{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:18px}
+.big{font:900 60px/1 "Noto Sans KR",system-ui;letter-spacing:-2px}.big small{font-size:20px;font-weight:800;letter-spacing:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px}
+.chip{border:1.5px solid #111;border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px;background:#fff}
+.chip.l{background:var(--lime)}.chip.d{background:#111;color:var(--lime)}
+.sec{margin-top:20px}.sec h3{font-size:15px;margin:0 0 8px;color:#333}
+.bar{margin-top:10px}.bar .l{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.bar .tr{height:12px;border-radius:99px;background:#eee;overflow:hidden;margin-top:4px}.bar .tr i{display:block;height:100%;background:#111}
+.bar.hard .tr i{background:var(--red)}
+.lv3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lvb{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.lvb b{display:block;font-size:24px;font-weight:900}.lvb span{font-size:13px;color:var(--sub);font-weight:700}
+.lvb.h{border-color:#111;background:var(--soft)}
+ul.pts{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.pts li{background:#fafaf6;border-radius:10px;padding:10px 12px;font-size:15px}
+ul.pts li b{display:block}
+.none{color:var(--sub)}
+.cmt{background:#111;color:#fff;border-radius:16px;padding:20px;margin-top:16px;white-space:pre-wrap}
+.cmt b{color:var(--lime);display:block;margin-bottom:6px}
+label.f{display:block;margin-top:14px;font-weight:700;font-size:15px}
+.in-f{width:100%;margin-top:6px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+textarea.in-f{min-height:96px;resize:vertical}
+.seg{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--lime);border-color:#111}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:15px 20px;font-weight:800;background:#111;color:#fff;font-size:16px;width:100%;margin-top:18px}
+.btn:disabled{opacity:.5}
+.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1em}
+.ok{background:var(--soft);border:1.5px solid #111;border-radius:12px;padding:16px;font-weight:700}
+.load{padding:60px 0;text-align:center;color:var(--sub)}
+footer{max-width:760px;margin:24px auto 0;padding:0 16px;color:var(--sub);font-size:13px}
+@media print{body *{display:none!important}body:after{content:"이 리포트는 화면에서만 볼 수 있어요.";display:block;padding:40px;font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><span class="logo">뿌리<b>온</b></span><h1 id="ttl">레벨테스트 결과 리포트</h1><p id="who">불러오는 중…</p></div></header>
+<main class="wrap" id="app"><div class="load">리포트를 불러오는 중이에요…</div></main>
+<footer>뿌리온 · 중고등 국영수 온라인 코칭 학원 · <span id="yr"></span><br>이 리포트는 학부모님께만 보내 드린 개인 링크예요. 다른 사람과 공유하지 말아 주세요.</footer>
+<script>
+(function(){
+'use strict';
+var API='https://script.google.com/macros/s/AKfycbylrIw-6sXtMfcQ2JR0He5ejlAESVT3AKIpSCIaTs3IxpscagIK5XU6XWWq73JIJo3dvg/exec';
+var SUBJ=[{k:'ko',n:'국어'},{k:'en',n:'영어'},{k:'ma',n:'수학'}];
+var app=document.getElementById('app'),token=(location.hash||'').replace('#','').trim();
+document.getElementById('yr').textContent=new Date().getFullYear();
+function block(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&e.type!=='contextmenu')return;e.preventDefault()}
+['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(ev){document.addEventListener(ev,block)});
+document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['s','p','u'].indexOf(k)>=0)e.preventDefault()});
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function api(action,data){data=data||{};data.action=action;
+ return fetch(API,{method:'POST',body:JSON.stringify(data)}).then(function(r){return r.json()}).catch(function(){return{ok:false,msg:'인터넷 연결을 확인하고 다시 시도해 주세요.'}})}
+function bar(n,c,t,cls){var p=t?Math.round(c/t*100):0;return '<div class="bar '+(cls||'')+'"><div class="l"><span>'+esc(n)+'</span><span>'+c+' / '+t+' ('+p+'%)</span></div><div class="tr"><i style="width:'+p+'%"></i></div></div>'}
+function pct(v){return v===''||v==null?'–':esc(v)+'%'}
+
+function subjCard(s,d){
+ if(!d)return '<section class="card"><div class="sh"><div class="ic">'+s.n.charAt(0)+'</div><div class="meta"><h2>'+s.n+'</h2><small>아직 응시하지 않았어요</small></div></div></section>';
+ var h='<section class="card"><div class="sh"><div class="ic">'+s.n.charAt(0)+'</div><div class="meta"><h2>'+esc(d.title)+'</h2><small>응시일 '+esc(d.date)+' · 제한 '+esc(d.time)+'분 중 '+esc(d.min)+'분 사용</small></div></div>'+
+ '<div class="score"><span class="big">'+esc(d.score)+'<small>점</small></span><div class="chips"><span class="chip l">수준 · '+esc(d.level)+'</span><span class="chip d">추천 · '+esc(d.cls)+'</span><span class="chip">맞힌 문항 '+esc(d.right)+'</span></div></div>'+
+ '<p class="none" style="margin:6px 0 0;font-size:14px">100점 환산 점수 (기초 3점 · 표준 4점 · 고난도 6점 배점). 반 배정은 상담 후 확정돼요.</p>'+
+ '<div class="sec"><h3>난이도별 정답률</h3><div class="lv3"><div class="lvb"><b>'+pct(d.rates[0])+'</b><span>기초</span></div><div class="lvb"><b>'+pct(d.rates[1])+'</b><span>표준</span></div><div class="lvb h"><b>'+pct(d.rates[2])+'</b><span>고난도</span></div></div></div>'+
+ '<div class="sec"><h3>영역별 성취</h3>'+d.areas.map(function(a){return bar(a.n,a.c,a.t)}).join('')+'</div>'+
+ '<div class="sec"><h3>강점</h3>'+(d.strong.length?'<ul class="pts">'+d.strong.map(function(a){return '<li><b>'+esc(a)+'</b>정답률 80% 이상으로 안정적이에요.</li>'}).join('')+'</ul>':'<p class="none" style="margin:0">아직 80% 이상인 영역이 없어요. 기본기부터 차근차근 다져 가면 충분히 올라와요.</p>')+'</div>'+
+ '<div class="sec"><h3>보완할 점</h3>'+(d.weak.length?'<ul class="pts">'+d.weak.map(function(w){return '<li><b>'+esc(w.n)+'</b>'+esc(w.tip)+'</li>'}).join('')+'</ul>':'<p class="none" style="margin:0">정답률 60% 미만인 영역이 없어요. 고난도 문항 정답률을 높이는 데 집중하면 좋아요.</p>')+'</div>'+
+ '</section>';
+ return h;
+}
+
+function consultForm(status){
+ if(status)return '<section class="card" id="cs"><h2>상담 신청</h2><p class="ok" style="margin-top:12px">상담 신청이 접수되었어요. 원장님이 곧 연락드릴게요.</p></section>';
+ return '<section class="card" id="cs"><h2>원장 상담 신청</h2><p class="none" style="margin:6px 0 0">리포트를 바탕으로 학습 계획과 반 배정을 상담해 드려요. 상담은 무료예요.</p>'+
+ '<form id="cf" novalidate><label class="f">상담 방식</label><div class="seg" role="group" aria-label="상담 방식"><button type="button" data-m="전화" aria-pressed="true">전화</button><button type="button" data-m="Zoom" aria-pressed="false">Zoom</button><button type="button" data-m="방문" aria-pressed="false">방문</button></div>'+
+ '<label class="f">희망 일시<input class="in-f" name="when" maxlength="60" placeholder="예: 평일 저녁 7시 이후, 12/20(토) 오전" autocomplete="off"></label>'+
+ '<label class="f">궁금한 점 (선택)<textarea class="in-f" name="memo" maxlength="400" placeholder="학습 고민이나 원하는 반 등을 적어 주세요"></textarea></label>'+
+ '<div class="err" id="cerr"></div><button class="btn" id="cgo">상담 신청하기</button></form></section>';
+}
+
+function bindConsult(){
+ var f=document.getElementById('cf');if(!f)return;var method='전화';
+ Array.prototype.forEach.call(f.querySelectorAll('[data-m]'),function(b){b.addEventListener('click',function(){method=b.getAttribute('data-m');
+  Array.prototype.forEach.call(f.querySelectorAll('[data-m]'),function(x){x.setAttribute('aria-pressed',String(x===b))})})});
+ f.addEventListener('submit',function(e){e.preventDefault();var err=document.getElementById('cerr'),b=document.getElementById('cgo');
+  if(!f.when.value.trim()){err.textContent='희망 일시를 적어 주세요.';return}
+  b.disabled=true;b.textContent='보내는 중…';err.textContent='';
+  api('consult',{token:token,method:method,when:f.when.value.trim(),memo:f.memo.value.trim()}).then(function(r){
+   if(!r.ok){b.disabled=false;b.textContent='상담 신청하기';err.textContent=r.msg||'다시 시도해 주세요.';return}
+   document.getElementById('cs').outerHTML=consultForm(true);});
+ });
+}
+
+if(!/^[a-f0-9]{30,}$/.test(token)){document.getElementById('who').textContent='';app.innerHTML='<div class="card">리포트 주소가 올바르지 않아요. 받으신 링크 전체를 다시 눌러 주세요.</div>';return}
+api('report',{token:token}).then(function(r){
+ if(!r.ok){document.getElementById('who').textContent='';app.innerHTML='<div class="card">'+esc(r.msg)+'</div>';return}
+ document.getElementById('ttl').textContent=r.name+' 학생 레벨테스트 리포트';
+ document.getElementById('who').textContent=r.grade+' · '+r.school;
+ var html='';
+ if(r.comment)html+='<div class="cmt"><b>원장 코멘트</b>'+esc(r.comment)+'</div>';
+ html+=SUBJ.map(function(s){return subjCard(s,r.subjects[s.k])}).join('');
+ html+=consultForm(r.consult);
+ app.innerHTML=html;bindConsult();
+});
+})();
+</script>
+</body>
+</html>
