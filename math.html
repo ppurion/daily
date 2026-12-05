@@ -46,8 +46,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-o
    <div><span class="logo">뿌리ON</span> <b style="margin-left:6px">데일리 테스트</b></div>
    <label class="who"><span class="meta">이름</span><input id="name" maxlength="12" placeholder="이름 입력" aria-label="학생 이름"></label>
   </div>
-  <p class="meta" style="margin:8px 0 0"><span id="today"></span> · 수학 고1 트랙 · 공통수학1 다항식 <span style="color:var(--lime)">시범 운영</span></p>
+  <p class="meta" style="margin:8px 0 0"><span id="today"></span> · <span id="trk">수학</span> <span style="color:var(--lime)">시범 운영</span></p>
   <nav class="subj" aria-label="과목"><a href="korean.html">국어</a><a href="index.html">영어</a><a href="math.html" class="on" aria-current="page">수학</a></nav>
+  <div class="gradebar" id="gradebar"></div>
   <nav class="tabs" role="tablist">
    <button class="tab" role="tab" data-tab="test" aria-selected="true">오늘의 테스트</button>
    <button class="tab" role="tab" data-tab="records" aria-selected="false">내 기록</button>
@@ -132,11 +133,13 @@ h2{font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="grade.js"></script>
+<script src="data_math.js"></script>
 <script>
 {
 /* ============ 오늘의 수학 · 공통수학1 다항식 10문항 (시범용 변형 문항) ============ */
-const SET={id:'M1-D001',track:'수학 고1',title:'공통수학1 · 다항식',minutes:25};
-const Q=[
+const H1_SET={id:'M1-D001',track:'수학 고1',title:'공통수학1 · 다항식',minutes:25};
+const H1_Q=[
  {id:'m1',unit:'다항식의 연산',t:'mc',q:'두 다항식 $A=2x^2-3xy+y^2$, $B=x^2+xy-4y^2$에 대하여 $2A-3B+X=A+B$를 만족시키는 다항식 $X$는?',
   o:['$2x^2+7xy-17y^2$','$2x^2-7xy+17y^2$','$-2x^2+7xy-17y^2$','$2x^2+7xy+17y^2$','$-2x^2-7xy+17y^2$'],a:0,
   k:'다항식의 덧셈과 뺄셈',f:'구하는 식을 먼저 문자로 정리: $X=(A+B)-(2A-3B)=-A+4B$',m:'괄호 앞의 −를 괄호 안 <b>모든 항</b>에 곱하지 않아 부호가 틀림',
@@ -169,7 +172,10 @@ const Q=[
   k:'인수 정리를 이용한 삼차식 인수분해 (조립제법)',f:'상수항의 약수 중 $f(\\alpha)=0$인 $\\alpha$를 찾는다 → 조립제법으로 몫을 구한다',m:'$(x+a)$의 $a$와 근의 부호를 혼동 (근이 $1$이면 $a=-1$)',
   s:['삼차식은 <b>인수 정리</b>로 첫 인수를 찾아요. 상수항 6의 약수 $\\pm1,\\pm2,\\pm3,\\pm6$을 대입해 봐요.','$f(1)=1-2-5+6=0$ → $x-1$이 인수','조립제법으로 $x-1$로 나누면 몫은 $x^2-x-6$','$x^2-x-6=(x+2)(x-3)$','$f(x)=(x-1)(x+2)(x-3)$이므로 $a,b,c$는 $-1,\\ 2,\\ -3$','$a^2+b^2+c^2=1+4+9=14$']}
 ];
-const UNITS=[...new Set(Q.map(q=>q.unit))];
+const TRACKS={'중1':M_M1,'중2':M_M2,'중3':M_M3,'고1':{SET:H1_SET,Q:H1_Q},'고2':M_H2,'고3':M_H3};
+let SET,Q,UNITS,GRADE='';
+function applyTrack(g){GRADE=g;const T=TRACKS[g]||TRACKS['고1'];SET=T.SET;Q=T.Q;UNITS=[...new Set(Q.map(q=>q.unit))];
+ const t=document.getElementById('trk');if(t)t.textContent=SET.track+' 트랙 · '+SET.title;}
 
 /* ============ 저장 ============ */
 const KEY='ppurion_math_v1';const API='https://script.google.com/macros/s/AKfycbylrIw-6sXtMfcQ2JR0He5ejlAESVT3AKIpSCIaTs3IxpscagIK5XU6XWWq73JIJo3dvg/exec';
@@ -201,11 +207,11 @@ let tab='test',run=null,recView='day',showClear=false,tick=null;
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(run&&!run.done&&!confirmLeave())return;tab=b.dataset.tab;
  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render();window.scrollTo(0,0)}));
 function confirmLeave(){return true}
-function render(){if(tab==='records')return renderRecords();if(run)return run.done?renderResult():renderExam();renderHome()}
+function render(){if(!GRADE)return ppuGradeCard(app,g=>{applyTrack(g);drawBar();render()});if(tab==='records')return renderRecords();if(run)return run.done?renderResult():renderExam();renderHome()}
 const todayRec=()=>DB.records.find(r=>r.date===dstr(new Date())&&r.setId===SET.id&&!r.demo);
 
 function renderHome(){const done=todayRec();
- app.innerHTML=`<section class="card"><p class="note" style="margin:0 0 4px">수학 고1 · Day 1</p><h2>오늘의 테스트 · ${SET.title}</h2>
+ app.innerHTML=`<section class="card"><p class="note" style="margin:0 0 4px">${SET.track} · Day 1</p><h2>오늘의 테스트 · ${SET.title}</h2>
  <p class="lead">${Q.length}문항 (객관식 ${Q.filter(q=>q.t==='mc').length} · 단답형 ${Q.filter(q=>q.t==='num').length}) · 권장 시간 ${SET.minutes}분</p>
  <ul style="margin:0 0 16px;padding-left:20px;line-height:1.9"><li>시험처럼 <b>끝까지 다 푼 뒤 제출</b>하면 점수와 해설지가 한 번에 열려요.</li>
  <li>번호판으로 문제를 오가며 답을 고칠 수 있어요.</li><li>단답형은 숫자로 입력해요. 음수는 <b>−</b>, 분수는 <b>3/4</b>처럼 쓰세요.</li></ul>
@@ -267,7 +273,7 @@ function submit(){clearInterval(tick);run.sec=Math.round((Date.now()-run.t0)/100
 function renderResult(){
  const items=run.ids.map(id=>{const q=QQ(id),a=run.ans[id];return{id,unit:q.unit,k:q.k,ok:isRight(q,a),given:a===undefined?'':a}});
  const score=items.filter(x=>x.ok).length,total=items.length;
- if(!run.saved){run.saved=true;if(!run.retry){const rec={id:Date.now().toString(36),date:dstr(new Date()),ts:new Date().toISOString(),student:DB.name||'이름 없음',track:SET.track,setId:SET.id,score,total,sec:run.sec,items};DB.records.push(rec);persist();sync(rec)}}
+ if(!run.saved){run.saved=true;if(!run.retry){const rec={id:Date.now().toString(36),date:dstr(new Date()),ts:new Date().toISOString(),student:(GRADE?GRADE+' ':'')+(DB.name||'이름 없음'),track:SET.track,setId:SET.id,score,total,sec:run.sec,items};DB.records.push(rec);persist();sync(rec)}}
  const byU={};items.forEach(x=>{const u=byU[x.unit]=byU[x.unit]||{o:0,n:0};u.n++;if(x.ok)u.o++});
  const wrong=items.filter(x=>!x.ok);
  app.innerHTML=`<section class="card"><p class="note" style="margin:0 0 6px">${run.practice?'오답 다시 풀기 결과':'오늘의 테스트 결과'} ${run.retry?'<span class="pill g">연습 · 기록 안 됨</span>':'<span class="pill">기록 저장됨</span>'}</p>
@@ -311,6 +317,8 @@ function renderRecords(){
  $('#clr').addEventListener('click',()=>{showClear=true;renderRecords()});
  if(showClear){$('#yes').addEventListener('click',()=>{DB.records=[];persist();showClear=false;renderRecords()});$('#no').addEventListener('click',()=>{showClear=false;renderRecords()})}
 }
+function drawBar(){ppuGradeBar(document.getElementById('gradebar'),g=>{clearInterval(tick);applyTrack(g);run=null;render();window.scrollTo(0,0)})}
+if(ppuGetGrade())applyTrack(ppuGetGrade());drawBar();
 render();
 }
 </script>

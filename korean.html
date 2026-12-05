@@ -47,8 +47,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-o
    <div><span class="logo">뿌리ON</span> <b style="margin-left:6px">데일리 테스트</b></div>
    <label class="who"><span class="meta">이름</span><input id="name" maxlength="12" placeholder="이름 입력" aria-label="학생 이름"></label>
   </div>
-  <p class="meta" style="margin:8px 0 0"><span id="today"></span> · 국어 고1 트랙 (예비 고1) · Day 1 <span style="color:var(--lime)">시범 운영</span></p>
+  <p class="meta" style="margin:8px 0 0"><span id="today"></span> · <span id="trk">국어</span> · Day 1 <span style="color:var(--lime)">시범 운영</span></p>
   <nav class="subj" aria-label="과목"><a href="korean.html" class="on" aria-current="page">국어</a><a href="index.html">영어</a><a href="math.html">수학</a></nav>
+  <div class="gradebar" id="gradebar"></div>
   <nav class="tabs" role="tablist">
    <button class="tab" role="tab" data-tab="vocab" aria-selected="true">어휘</button>
    <button class="tab" role="tab" data-tab="grammar" aria-selected="false">문법</button>
@@ -169,11 +170,13 @@ mark{background:var(--lime);color:#111;padding:0 3px;border-radius:3px}
 .psg h3{font-size:14px;margin:0 0 6px;color:var(--sub)}
 </style>
 
+<script src="grade.js"></script>
+<script src="data_ko.js"></script>
 <script>
 {
 /* ============ 국어 고1 트랙 · Day 1 (예비 고1) ============ */
-const SET={id:'K1-D001',track:'국어 고1'};
-const WORDS=[
+const H1_SET={id:'K1-D001',track:'국어 고1'};
+const H1_WORDS=[
  {w:'인출',h:'引出',m:'기억 속에 저장된 정보를 꺼내 떠올림',ex:'책을 덮고 배운 내용을 떠올리는 <b>인출</b> 연습이 기억을 오래가게 한다.'},
  {w:'망각',h:'忘却',m:'어떤 사실을 잊어버림',ex:'복습하지 않으면 배운 내용의 상당 부분이 <b>망각</b>된다.',n:'반의어: 기억'},
  {w:'간과하다',h:'看過',m:'대수롭지 않게 보아 넘기다',ex:'학생들은 복습의 중요성을 <b>간과하기</b> 쉽다.'},
@@ -186,7 +189,7 @@ const WORDS=[
  {w:'함축적',h:'含蓄的',m:'말이나 글이 겉에 드러난 뜻 외에 깊은 뜻을 담고 있는',ex:'시어는 일상어보다 <b>함축적</b>이다.'},
  {w:'머리를 맞대다',h:'관용 표현',m:'어떤 일을 의논하거나 결정하려고 서로 마주 대하다',ex:'모둠원들이 <b>머리를 맞대고</b> 해결책을 찾았다.'}
 ];
-const VOCAB=[
+const H1_VOCAB=[
  {id:'v1',kind:'문맥 속 의미',q:'밑줄 친 말의 뜻으로 알맞은 것은?',s:'학생들은 복습의 중요성을 <u>간과하기</u> 쉽다.',o:['대수롭지 않게 보아 넘기기','자세히 따져 살피기','미리 짐작하기','강하게 주장하기'],a:0,e:'<b>간과(看過)</b>: 볼 간 + 지날 과 → 보고도 그냥 지나침. 그래서 "대수롭지 않게 보아 넘기다"예요.',tag:'한자어'},
  {id:'v2',kind:'반의어',q:'<b>망각</b>과 뜻이 반대인 말은?',o:['착각','기억','지각','자각','감각'],a:1,e:'<b>망각(忘却)</b>은 잊어버림이에요. 반대는 <b>기억</b>. 착각·지각·자각·감각은 모두 "각(覺, 깨달을 각)" 자가 들어간 말이라 헷갈리게 만든 함정이에요.',tag:'한자어'},
  {id:'v3',kind:'문맥에 맞는 말',q:'빈칸에 들어갈 말로 가장 알맞은 것은?',s:'시험을 볼수록 오히려 실력이 는다는 것은 (　　) 결과이다.',o:['역설적인','일방적인','상투적인','감각적인'],a:0,e:'시험은 실력을 재는 것인데 오히려 실력을 키운다 → 겉으로는 모순 같지만 진실을 담은 <b>역설적</b> 결과예요.',tag:'개념어'},
@@ -196,7 +199,7 @@ const VOCAB=[
  {id:'v7',kind:'관용 표현',q:'"모둠원들이 <u>머리를 맞대고</u> 해결책을 찾았다."의 뜻은?',o:['서로 다투며 고집을 부리고','의논하려고 서로 마주 대하고','각자 따로 생각하고','어려운 일을 포기하고'],a:1,e:'<b>머리를 맞대다</b>: 어떤 일을 의논하거나 결정하려고 서로 마주 대하다. 비슷한 표현: "지혜를 모으다".',tag:'관용 표현'},
  {id:'v8',kind:'문맥에 맞는 말',q:'빈칸에 들어갈 말로 가장 알맞은 것은?',s:'시어는 일상어와 달리 겉뜻 외에 깊은 뜻을 담은 (　　) 의미를 지닌다.',o:['사전적','함축적','지시적','객관적'],a:1,e:'겉뜻 외에 깊은 뜻 → <b>함축적</b> 의미. 사전적·지시적 의미는 단어의 기본 뜻 그대로를 말해요.',tag:'개념어'}
 ];
-const GRAMMAR=[
+const H1_GRAMMAR=[
  {id:'g1',kind:'음운의 변동',q:'"<b>국물</b>[궁물]"에서 일어난 음운 변동은?',o:['비음화','유음화','구개음화','된소리되기','거센소리되기'],a:0,e:'받침 <b>ㄱ</b>이 뒤의 비음 <b>ㅁ</b>을 만나 비음 <b>ㅇ</b>으로 바뀌었어요 → <b>비음화</b>.<br>공식: 받침 ㄱ·ㄷ·ㅂ + ㄴ·ㅁ → ㅇ·ㄴ·ㅁ',tag:'비음화'},
  {id:'g2',kind:'음운의 변동',q:'"<b>신라</b>[실라]"에서 일어난 음운 변동은?',o:['비음화','유음화','구개음화','된소리되기','두음 법칙'],a:1,e:'<b>ㄴ</b>이 <b>ㄹ</b>과 만나 <b>ㄹ</b>로 바뀌었어요 → <b>유음화</b>. (ㄴ+ㄹ, ㄹ+ㄴ → ㄹㄹ)',tag:'유음화'},
  {id:'g3',kind:'음운의 변동',q:'"<b>굳이</b>[구지]"에서 일어난 음운 변동은?',o:['비음화','유음화','구개음화','된소리되기','ㅎ 탈락'],a:2,e:'받침 <b>ㄷ</b>이 모음 <b>ㅣ</b>로 시작하는 형식 형태소 "-이"를 만나 <b>ㅈ</b>으로 바뀌었어요 → <b>구개음화</b>. (ㄷ·ㅌ + ㅣ → ㅈ·ㅊ, 예: 같이[가치])',tag:'구개음화'},
@@ -205,8 +208,8 @@ const GRAMMAR=[
  {id:'g6',kind:'음운 변동의 유형',q:'"<b>좋다</b>[조타]"에서 일어난 음운 변동의 유형은?',o:['교체','탈락','첨가','축약'],a:3,e:'<b>ㅎ + ㄷ → ㅌ</b>: 두 음운이 합쳐져 하나가 되었으니 <b>축약</b>(거센소리되기)이에요.<br>유형 정리: 교체(바뀜) · 탈락(없어짐) · 첨가(생김) · 축약(합쳐짐)',tag:'변동 유형'},
  {id:'g7',kind:'음운 변동의 유형',q:'"<b>좋아</b>[조아]"에서 일어난 음운 변동의 유형은?',o:['교체','탈락','첨가','축약'],a:1,e:'받침 <b>ㅎ</b>이 모음 앞에서 <b>소리 나지 않게</b> 되었어요 → <b>탈락</b>(ㅎ 탈락). 좋다[조타](축약)와 비교해서 외워 두세요.',tag:'변동 유형'}
 ];
-const POEM={title:'진달래꽃',by:'김소월',lines:['나 보기가 역겨워','가실 때에는','말없이 고이 보내 드리우리다','','영변에 약산','진달래꽃','아름 따다 가실 길에 뿌리우리다','','가시는 걸음걸음','놓인 그 꽃을','사뿐히 즈려밟고 가시옵소서','','나 보기가 역겨워','가실 때에는','죽어도 아니 눈물 흘리우리다']};
-const LIT=[
+const H1_POEM={title:'진달래꽃',by:'김소월',lines:['나 보기가 역겨워','가실 때에는','말없이 고이 보내 드리우리다','','영변에 약산','진달래꽃','아름 따다 가실 길에 뿌리우리다','','가시는 걸음걸음','놓인 그 꽃을','사뿐히 즈려밟고 가시옵소서','','나 보기가 역겨워','가실 때에는','죽어도 아니 눈물 흘리우리다']};
+const H1_LIT=[
  {id:'l1',kind:'화자의 상황',q:'화자가 처한 상황으로 가장 적절한 것은?',o:['이미 떠난 임을 그리워하고 있다.','임과 이별하는 상황을 가정하고 있다.','임과 다시 만나기를 기다리고 있다.','임을 원망하며 떠나보내고 있다.','자연 속에서 즐거움을 느끼고 있다.'],a:1,ev:[2,3,11],e:'"가실 <b>때에는</b>", "보내 드리<b>우리다</b>"는 아직 일어나지 않은 일을 가정하고 다짐하는 표현이에요. 임은 아직 떠나지 않았어요.',tag:'화자의 상황'},
  {id:'l2',kind:'표현법',q:'"죽어도 아니 눈물 흘리우리다"에 쓰인 표현법은?',o:['직유법','반어법','의인법','설의법','열거법'],a:1,ev:[12],e:'눈물을 흘리지 않겠다고 말하지만 속으로는 <b>몹시 슬픈</b> 마음이에요. 속마음과 반대로 말해 슬픔을 더 강하게 드러내는 <b>반어법</b>이에요.',tag:'반어법'},
  {id:'l3',kind:'구성',q:'1연과 4연이 거의 같은 구절로 이루어진 구성과 그 효과로 알맞은 것은?',o:['수미상관 - 운율을 만들고 주제를 강조한다.','대구 - 두 대상을 비교한다.','점층 - 감정을 점점 약하게 한다.','도치 - 말의 순서를 바꿔 긴장감을 준다.','역설 - 모순된 말로 진실을 드러낸다.'],a:0,ev:[1,2,10,11],e:'처음과 끝을 반복하는 <b>수미상관</b>이에요. 효과: <b>운율 형성, 구조적 안정감, 주제(이별의 슬픔을 견디는 태도) 강조</b>.',tag:'수미상관'},
@@ -214,15 +217,21 @@ const LIT=[
  {id:'l5',kind:'운율',q:'이 시의 운율에 대한 설명으로 알맞은 것은?',o:['일정한 운율 없이 산문처럼 쓰였다.','주로 2음보로 끊어 읽는다.','3음보의 율격으로 민요적인 리듬을 준다.','4음보로 시조의 리듬을 따른다.','행마다 글자 수가 모두 같다.'],a:2,ev:[1,2,3],e:'"나 보기가 / 역겨워 / 가실 때에는"처럼 <b>세 마디(3음보)</b>로 끊어 읽혀요. 우리 민요(아리랑 등)의 리듬과 같아서 <b>민요적 율격</b>이라고 해요.',tag:'운율'},
  {id:'l6',kind:'정서와 태도',q:'이 시에 나타난 화자의 정서와 태도로 가장 적절한 것은?',o:['이별의 슬픔을 억누르고 임을 축복하며 보내려 한다.','임을 붙잡기 위해 적극적으로 행동한다.','이별을 기쁘게 받아들이며 새 출발을 다짐한다.','임에게 분노를 쏟아 낸다.','이별에 무관심한 태도를 보인다.'],a:0,ev:[3,9,12],e:'고이 보내 드리고, 꽃을 뿌리고, 울지 않겠다는 것은 <b>슬픔을 참고 견디며 희생적으로 임을 보내는</b> 태도예요. 이를 우리 문학의 전통적 정서인 <b>이별의 정한(情恨)</b>이라고 해요.',tag:'정서와 태도'}
 ];
-const ESSAY=['우리는 흔히 공부한 내용을 여러 번 다시 읽으면 오래 기억할 수 있다고 생각한다.','그러나 인지 심리학 연구들은 다시 읽기보다 배운 내용을 스스로 떠올려 보는 활동이 기억을 더 오래 유지시킨다는 사실을 보여 준다.','이처럼 정보를 기억 속에서 꺼내는 과정을 \'인출\'이라고 하며, 인출이 학습을 촉진하는 현상을 \'인출 효과\'라고 한다.','한 실험에서는 학생들을 두 집단으로 나누어 같은 글을 공부하게 한 뒤, 한 집단은 글을 다시 읽게 하고 다른 집단은 책을 덮고 기억나는 내용을 써 보게 하였다.','공부 직후에 본 시험에서는 다시 읽은 집단의 점수가 조금 더 높았지만, 일주일 뒤의 시험에서는 떠올려 쓴 집단의 점수가 훨씬 높았다.','다시 읽기는 내용이 익숙하게 느껴지게 만들어 \'안다\'는 착각을 일으키기 쉽다.','반면 인출은 당장은 힘들고 틀리기도 하지만, 그 어려움이 기억의 연결을 단단하게 만든다.','따라서 시험은 실력을 재는 도구일 뿐 아니라 그 자체로 강력한 학습 방법이 될 수 있다.'];
-const NONLIT=[
+const H1_ESSAY=['우리는 흔히 공부한 내용을 여러 번 다시 읽으면 오래 기억할 수 있다고 생각한다.','그러나 인지 심리학 연구들은 다시 읽기보다 배운 내용을 스스로 떠올려 보는 활동이 기억을 더 오래 유지시킨다는 사실을 보여 준다.','이처럼 정보를 기억 속에서 꺼내는 과정을 \'인출\'이라고 하며, 인출이 학습을 촉진하는 현상을 \'인출 효과\'라고 한다.','한 실험에서는 학생들을 두 집단으로 나누어 같은 글을 공부하게 한 뒤, 한 집단은 글을 다시 읽게 하고 다른 집단은 책을 덮고 기억나는 내용을 써 보게 하였다.','공부 직후에 본 시험에서는 다시 읽은 집단의 점수가 조금 더 높았지만, 일주일 뒤의 시험에서는 떠올려 쓴 집단의 점수가 훨씬 높았다.','다시 읽기는 내용이 익숙하게 느껴지게 만들어 \'안다\'는 착각을 일으키기 쉽다.','반면 인출은 당장은 힘들고 틀리기도 하지만, 그 어려움이 기억의 연결을 단단하게 만든다.','따라서 시험은 실력을 재는 도구일 뿐 아니라 그 자체로 강력한 학습 방법이 될 수 있다.'];
+const H1_NONLIT=[
  {id:'n1',kind:'중심 내용',q:'윗글의 중심 내용으로 가장 적절한 것은?',o:['다시 읽기는 가장 효율적인 공부 방법이다.','배운 내용을 떠올리는 인출은 기억을 오래 유지하게 하므로 시험도 학습 방법이 될 수 있다.','시험은 학생의 실력을 정확히 재는 도구이다.','인지 심리학은 실험으로만 연구한다.','공부 직후의 시험 점수가 가장 중요하다.'],a:1,ev:[2,8],e:'②에서 "그러나"로 통념을 뒤집어 주장을 세우고, <b>따라서</b>로 시작하는 ⑧에서 결론을 내려요. 중심 내용은 <b>인출이 기억을 오래 유지하게 한다 → 시험도 학습 방법</b>이에요. ①은 글쓴이가 반박하는 통념이에요.',tag:'중심 내용'},
  {id:'n2',kind:'세부 내용',q:'윗글의 내용과 <b>일치하지 않는</b> 것은?',o:['정보를 기억 속에서 꺼내는 과정을 인출이라고 한다.','실험에서 한 집단은 책을 덮고 기억나는 내용을 써 보았다.','공부 직후 시험에서도 떠올려 쓴 집단의 점수가 더 높았다.','다시 읽기는 안다는 착각을 일으키기 쉽다.','인출은 당장은 힘들고 틀리기도 한다.'],a:2,ev:[5],e:'⑤: 공부 <b>직후</b>에는 <b>다시 읽은 집단</b>이 조금 더 높았고, <b>일주일 뒤</b>에 떠올려 쓴 집단이 훨씬 높았어요. 시점을 바꿔 놓은 함정이에요.',tag:'세부 내용'},
  {id:'n3',kind:'전개 방식',q:'윗글의 전개 방식으로 가장 적절한 것은?',o:['일반적인 통념을 제시한 뒤 연구 결과로 반박하고 결론을 이끌어 낸다.','시간의 흐름에 따라 사건을 서술한다.','두 대상의 공통점만을 나열한다.','개념의 역사적 변화 과정을 설명한다.','여러 사람의 의견을 대화 형식으로 보여 준다.'],a:0,ev:[1,2,4,8],e:'① "흔히 ~라고 생각한다"(통념) → ② "그러나"(반박) → ④⑤ 실험(근거) → ⑧ "따라서"(결론). 비문학에서 가장 자주 나오는 <b>통념-반박</b> 구조예요.',tag:'전개 방식'},
  {id:'n4',kind:'적용',q:'윗글의 내용을 바탕으로 할 때, 인출 효과를 활용한 공부 방법은?',o:['중요한 부분에 형광펜으로 여러 번 밑줄을 긋는다.','해설을 반복해서 읽는다.','교과서를 덮고 배운 내용을 빈 종이에 써 본다.','필기를 깔끔하게 다시 옮겨 쓴다.','강의 영상을 처음부터 다시 본다.'],a:2,ev:[3,4],e:'인출 = <b>보지 않고 스스로 꺼내는 것</b>. ③만 책을 덮고 떠올려요. 나머지는 모두 "다시 보기·다시 읽기"라서 익숙함의 착각을 줄 수 있어요.',tag:'적용'},
  {id:'n5',kind:'추론',q:'⑥에서 "안다는 착각"이 생기는 까닭으로 가장 적절한 것은?',o:['다시 읽은 내용이 익숙하게 느껴지기 때문이다.','다시 읽기가 너무 힘들기 때문이다.','시험 문제가 쉽기 때문이다.','인출 연습을 많이 했기 때문이다.','글의 내용이 어렵기 때문이다.'],a:0,ev:[6],e:'⑥: 다시 읽기는 내용을 <b>익숙하게 느끼게</b> 만들어요. 익숙함을 "안다"로 착각하는 거예요. 실제로 떠올릴 수 있는지는 인출을 해 봐야 알 수 있어요.',tag:'추론'}
 ];
-const SETS={vocab:{name:'어휘',items:VOCAB},grammar:{name:'문법',items:GRAMMAR},lit:{name:'문학',items:LIT},nonlit:{name:'비문학',items:NONLIT}};
+const K_H1={SET:H1_SET,WORDS:H1_WORDS,VOCAB:H1_VOCAB,GRAMMAR:H1_GRAMMAR,POEM:H1_POEM,LIT:H1_LIT,ESSAY:H1_ESSAY,NONLIT:H1_NONLIT,
+ intro:{grammar:'고1 공통국어에서 가장 먼저 배우는 <b>음운의 변동</b>이에요. 발음을 보고 어떤 변동이 일어났는지 고르세요.',lit:'고1 교과서와 모의고사에 자주 나오는 김소월의 「진달래꽃」이에요. 화자·표현법·구성·시어·운율·정서를 차례로 물어요.',nonlit:'통념-반박 구조의 설명문이에요. 중심 내용·세부 내용·전개 방식·적용·추론, 모의고사 독서 유형 그대로예요.'}};
+const TRACKS={'중1':K_M,'중2':K_M,'중3':K_M,'고1':K_H1,'고2':K_H2,'고3':K_H3};
+let SET,WORDS,VOCAB,GRAMMAR,POEM,LIT,ESSAY,NONLIT,SETS,INTRO,GRADE='';
+function applyTrack(g){GRADE=g;const T=TRACKS[g]||K_H1;({SET,WORDS,VOCAB,GRAMMAR,POEM,LIT,ESSAY,NONLIT}=T);INTRO=T.intro;
+ SETS={vocab:{name:'어휘',items:VOCAB},grammar:{name:'문법',items:GRAMMAR},lit:{name:'문학',items:LIT},nonlit:{name:'비문학',items:NONLIT}};
+ const t=document.getElementById('trk');if(t)t.textContent=SET.track+' 트랙';}
 
 /* ============ 저장 ============ */
 const KEY='ppurion_korean_v1';const API='https://script.google.com/macros/s/AKfycbylrIw-6sXtMfcQ2JR0He5ejlAESVT3AKIpSCIaTs3IxpscagIK5XU6XWWq73JIJo3dvg/exec';
@@ -245,7 +254,7 @@ let tab='vocab',run=null,seen=new Set(),cur=null,recView='day',showClear=false;
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;run=null;showClear=false;
  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render();window.scrollTo(0,0)}));
 const todayRec=set=>DB.records.find(r=>r.date===dstr(new Date())&&r.set===set&&r.setId===SET.id&&!r.demo);
-function render(){if(run)return renderRun();if(tab==='records')return renderRecords();
+function render(){if(!GRADE)return ppuGradeCard(app,g=>{applyTrack(g);drawBar();render()});if(run)return renderRun();if(tab==='records')return renderRecords();
  if(tab==='vocab')return renderVocabHome();renderHome(tab)}
 const doneNote=set=>{const d=todayRec(set);return d?`<p class="note" style="margin-top:10px">오늘 첫 시도 ${d.score}/${d.total}점이 기록되어 있어요. 다시 풀면 연습으로만 남아요.</p>`:''};
 
@@ -267,7 +276,7 @@ function renderVocabHome(){
 function showDetail(i){const x=WORDS[i];$('#detail').innerHTML=`<div class="detail"><div><b style="font-size:22px">${x.w}</b> <span class="note">${x.h}</span></div><div style="margin-top:4px">${x.m}</div><p class="ex">${x.ex}</p>${x.n?`<div><span class="tag">함께 외우기</span>${x.n}</div>`:''}</div>`}
 
 function renderHome(set){const S=SETS[set];
- const intro={grammar:'고1 공통국어에서 가장 먼저 배우는 <b>음운의 변동</b>이에요. 발음을 보고 어떤 변동이 일어났는지 고르세요.',lit:'고1 교과서와 모의고사에 자주 나오는 김소월의 「진달래꽃」이에요. 화자·표현법·구성·시어·운율·정서를 차례로 물어요.',nonlit:'통념-반박 구조의 설명문이에요. 중심 내용·세부 내용·전개 방식·적용·추론, 모의고사 독서 유형 그대로예요.'}[set];
+ const intro=INTRO[set];
  app.innerHTML=`<section class="card"><h2>오늘의 ${S.name} · ${S.items.length}문항</h2><p class="lead">${intro}</p>
  ${set!=='grammar'?'<p class="note" style="margin:0 0 14px">답을 고르면 바로 해설이 나오고, 지문에서 <b>정답 근거</b>가 형광으로 표시돼요.</p>':''}
  <button class="btn lime" id="start">${S.name} 테스트 시작</button>${doneNote(set)}</section>`+psg(set,null,false);
@@ -291,7 +300,7 @@ function renderRun(){if(run.i>=run.items.length)return renderResult();
   const nx=document.createElement('button');nx.className='btn next';nx.textContent=run.i+1<n?'다음 문제 →':'결과 보기';nx.addEventListener('click',()=>{run.i++;render();window.scrollTo(0,0)});el.appendChild(nx);nx.focus({preventScroll:true})}));
 }
 function renderResult(){const res=run.res,score=res.filter(r=>r.ok).length,total=res.length,wrong=res.filter(r=>!r.ok);
- if(!run.saved){run.saved=true;if(!run.retry){const rec={id:Date.now().toString(36),date:dstr(new Date()),ts:new Date().toISOString(),student:DB.name||'이름 없음',track:SET.track,setId:SET.id,set:run.set,score,total,sec:Math.round((Date.now()-run.t0)/1000),items:res};DB.records.push(rec);persist();sync(rec)}}
+ if(!run.saved){run.saved=true;if(!run.retry){const rec={id:Date.now().toString(36),date:dstr(new Date()),ts:new Date().toISOString(),student:(GRADE?GRADE+' ':'')+(DB.name||'이름 없음'),track:SET.track,setId:SET.id,set:run.set,score,total,sec:Math.round((Date.now()-run.t0)/1000),items:res};DB.records.push(rec);persist();sync(rec)}}
  const tags=[...new Set(wrong.map(r=>r.type))];
  app.innerHTML=`<section class="card"><p class="kind">오늘의 ${SETS[run.set].name} 결과 ${run.retry?'<span class="pill g">연습 · 기록 안 됨</span>':'<span class="pill">기록 저장됨</span>'}</p>
  <div class="row" style="align-items:flex-end;gap:14px"><div class="score">${score}<span style="font-size:24px;color:var(--sub)"> / ${total}</span></div><div class="note">${Math.round(score/total*100)}점 · ${DB.name?esc(DB.name):'이름 없음'}</div></div>
@@ -329,6 +338,8 @@ function renderRecords(){const m={};DB.records.forEach(r=>{(m[r.date]=m[r.date]|
   persist();renderRecords()});
  $('#clr').addEventListener('click',()=>{showClear=true;renderRecords()});
  if(showClear){$('#yes').addEventListener('click',()=>{DB.records=[];persist();showClear=false;seen.clear();renderRecords()});$('#no').addEventListener('click',()=>{showClear=false;renderRecords()})}}
+function drawBar(){ppuGradeBar(document.getElementById('gradebar'),g=>{applyTrack(g);run=null;seen=new Set();cur=null;render();window.scrollTo(0,0)})}
+if(ppuGetGrade())applyTrack(ppuGetGrade());drawBar();
 render();
 }
 </script>
