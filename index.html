@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>뿌리온 데일리 테스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 학원 숙제장처럼 단정하고 빠르게. 한 번에 한 문제, 바로 피드백.
+   IDEA: 뿌리온 검정 표지 + 라임 형광펜으로 채점하는 데일리 노트.
+   PICTURE: 지금 풀고 있는 문제 카드 자체가 화면의 주인공.
+   COLOUR and TYPE: 검정 #111, 라임 #E4F53C(정답·강조), 빨강 #FF2D2D(오답). Noto Sans KR.
+   LAYOUT: 모바일 한 열, 최대 720px. 상단 탭(어휘/문법/기록) → 문제 카드 → 피드백. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3ee,#0d0d0d);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#141414,#f2f2f2);--sub:light-dark(#666,#a5a5a5);--line:light-dark(#e3e3dc,#2e2e2e);--lime:#E4F53C;--red:#FF2D2D;--ok:light-dark(#2f7d1e,#c9e83a);--soft:light-dark(#f7f9dc,#262a10);--bad:light-dark(#fde9e9,#3a1616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#111;color:#fff;padding:16px 0 0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{background:var(--lime);color:#111;font-weight:900;font-size:20px;padding:2px 10px;letter-spacing:-.5px}
+.meta{font-size:13px;color:#bbb}
+.who{display:flex;gap:6px;align-items:center}
+.who input{width:110px;font-size:16px;padding:6px 10px;border-radius:999px;border:1px solid #444;background:#1d1d1d;color:#fff}
+.tabs{display:flex;gap:4px;margin-top:14px}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:#aaa;font-weight:700;padding:10px 4px 12px;min-height:44px}
+.tab[aria-selected=true]{color:#fff;border-color:var(--lime)}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="brand">
+   <div><span class="logo">뿌리ON</span> <b style="margin-left:6px">데일리 테스트</b></div>
+   <label class="who"><span class="meta">이름</span><input id="name" maxlength="12" placeholder="이름 입력" aria-label="학생 이름"></label>
+  </div>
+  <p class="meta" style="margin:8px 0 0"><span id="today"></span> · 영어 고1 트랙 · Day 1 <span style="color:var(--lime)">시범 운영</span></p>
+  <nav class="tabs" role="tablist">
+   <button class="tab" role="tab" data-tab="vocab" aria-selected="true">오늘의 어휘</button>
+   <button class="tab" role="tab" data-tab="grammar" aria-selected="false">오늘의 문법</button>
+   <button class="tab" role="tab" data-tab="records" aria-selected="false">내 기록</button>
+  </nav>
+ </div>
+</header>
+
+<style>
+main{padding:18px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 14px}
+h2{font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px}
+details.passage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px}
+details.passage summary{font-weight:700;cursor:pointer;min-height:28px}
+details.passage p{font-size:15px;line-height:1.8;margin:10px 0 4px}
+.note{font-size:13px;color:var(--sub)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 20px;border-radius:999px;border:0;font-weight:800;background:#111;color:#fff}
+:root[data-theme=dark] .btn,.dk .btn{background:#f2f2f2;color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:#f2f2f2;color:#111}}
+.btn.lime{background:var(--lime);color:#111}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--lime);color:#111}
+.pill.g{background:var(--line);color:var(--ink)}
+</style>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.wc{position:relative;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 12px 10px;min-height:96px}
+.wc .w{font-size:19px;font-weight:900;letter-spacing:-.2px}
+.wc .ipa{font-size:12px;color:var(--sub)}
+.wc .back{display:none;margin-top:6px;font-size:14px}
+.wc.open{border-color:var(--lime);box-shadow:0 0 0 3px var(--soft) inset}
+.wc.open .back{display:block}
+.wc .seen{position:absolute;top:10px;right:10px;font-size:11px;color:var(--sub)}
+.wc.open .seen{color:var(--ok);font-weight:800}
+.detail{background:var(--soft);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.detail .ex{font-size:15px;margin:6px 0}
+mark{background:var(--lime);color:#111;padding:0 3px;border-radius:3px}
+.tag{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-right:4px;color:var(--sub)}
+</style>
+
+<style>
+.prog{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;color:var(--sub)}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.kind{font-size:13px;font-weight:800;color:var(--sub);margin:0 0 4px}
+.q{font-size:18px;font-weight:700;margin:0 0 12px}
+.sent{font-size:17px;line-height:1.9;background:var(--bg);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--soft);font-weight:700}
+.opt.wrong{border-color:var(--red);background:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{border-radius:14px;padding:14px 16px;margin:14px 0 0;font-size:15px;line-height:1.75}
+.fb.ok{background:var(--soft);border:1.5px solid var(--lime)}
+.fb.no{background:var(--bad);border:1.5px solid var(--red)}
+.fb b.h{display:block;font-size:17px;margin-bottom:4px}
+.next{margin-top:14px;width:100%}
+.inp{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px}
+.diff{font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:2px;margin:4px 0}
+.diff .x{color:var(--red);text-decoration:line-through}
+.diff .y{background:var(--lime);color:#111;border-radius:3px}
+.say{font-size:34px;font-weight:900;margin:4px 0 0}
+.rec{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--red);display:inline-block;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+</style>
+
+<style>
+.toks{font-size:18px;line-height:2.3}
+.tok{border:0;background:transparent;border-bottom:2px dashed var(--sub);padding:2px 3px;margin:0 1px;border-radius:4px;font-size:18px}
+.tok:hover:not(:disabled){background:var(--soft)}
+.tok.pick{background:var(--bad);border-bottom-color:var(--red)}
+.tok.hit{background:var(--lime);color:#111;border-bottom-color:#111}
+.tok:disabled{cursor:default;border-bottom-color:transparent}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ox .opt{text-align:center;font-weight:800;font-size:18px}
+.steps{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.steps span{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--sub)}
+.steps span.on{background:#111;color:var(--lime)}
+</style>
+
+<style>
+.score{font-size:52px;font-weight:900;line-height:1}
+.res li{margin:4px 0}
+.seg{display:inline-flex;background:var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.day{display:grid;grid-template-columns:5.5em 1fr;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.mt{display:grid;grid-template-columns:3.2em 1fr 3.6em;gap:8px;align-items:center;font-size:13px}
+.mt .bar{height:10px}
+.mt .bar i.g{background:#111}
+:root[data-theme=dark] .mt .bar i.g{background:#e9e9e9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mt .bar i.g{background:#e9e9e9}}
+.mt b{text-align:right;font-variant-numeric:tabular-nums}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.wd{border-radius:10px;padding:6px 4px;text-align:center;font-size:12px;background:var(--bg);border:1px solid var(--line)}
+.wd b{display:block;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}.wd b i{display:block;font-style:normal;font-weight:500;color:var(--sub)}
+.wd.has{background:var(--soft);border-color:var(--lime)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.kpi div{font-size:13px}
+.kpi div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:clamp(20px,6vw,26px);font-weight:900}
+.demo{font-size:11px;font-weight:700;color:var(--sub);border:1px dashed var(--sub);border-radius:5px;padding:0 4px;margin-left:4px}
+.dlg{background:var(--bad);border-radius:12px;padding:12px 14px;margin-top:10px}
+</style>
+
+<script>
+{
+/* ============ 오늘의 콘텐츠 (고1 · Day 1 · 시범용 창작 지문) ============ */
+const SET={id:'E1-D001',track:'영어 고1',day:1};
+const PASSAGE=`When a new technology appears, people rarely <u>adopt</u> it all at once. At first, only a small group of curious users are <u>willing</u> to take the risk. Most others wait, because they want to see whether the tool will actually <u>meet</u> their needs. This <u>hesitation</u> is not simply a sign of laziness. Changing a familiar <u>routine</u> requires effort, and the benefits of a new tool are often <u>uncertain</u>. In fact, many people who seem <u>resistant</u> are making a <u>reasonable</u> calculation: they compare what they might gain with what they might lose. Over time, as more people use the technology, its advantages become <u>visible</u>, and the cost of ignoring it rises. Those who once hesitated begin to <u>adapt</u> their habits. Therefore, the speed at which an innovation spreads depends less on the technology itself than on how people <u>perceive</u> the balance between risk and <u>reward</u>.`;
+
+const WORDS=[
+ {w:'adopt',ipa:'/əˈdɑːpt/',pos:'동',m:'채택하다, 받아들이다',s:'people rarely adopt it all at once.',k:'새 기술을 한꺼번에 받아들이는 일은 드물다.',n:['다의어','입양하다 (adopt a child)'],c:['혼동','adapt 맞추다, 적응시키다']},
+ {w:'willing',ipa:'/ˈwɪlɪŋ/',pos:'형',m:'기꺼이 ~하는',s:'only a small group of curious users are willing to take the risk.',k:'호기심 많은 소수만 기꺼이 위험을 감수한다.',n:['표현','be willing to + 동사원형']},
+ {w:'meet',ipa:'/miːt/',pos:'동',m:'(필요·조건을) 충족시키다',s:'whether the tool will actually meet their needs.',k:'그 도구가 실제로 필요를 충족시킬지',n:['다의어','만나다 / meet the deadline 마감을 맞추다']},
+ {w:'hesitation',ipa:'/ˌhezɪˈteɪʃən/',pos:'명',m:'망설임, 주저',s:'This hesitation is not simply a sign of laziness.',k:'이 망설임은 단순히 게으름의 신호가 아니다.',n:['파생','hesitate 망설이다']},
+ {w:'routine',ipa:'/ruːˈtiːn/',pos:'명',m:'일상, 늘 하던 방식',s:'Changing a familiar routine requires effort.',k:'익숙한 일상을 바꾸는 데는 노력이 든다.',n:['발음','루-틴, 강세는 뒤 tine']},
+ {w:'uncertain',ipa:'/ʌnˈsɜːrtn/',pos:'형',m:'불확실한',s:'the benefits of a new tool are often uncertain.',k:'새 도구의 이점은 흔히 불확실하다.',n:['구조','un(부정) + certain(확실한)']},
+ {w:'resistant',ipa:'/rɪˈzɪstənt/',pos:'형',m:'저항하는, 반대하는',s:'many people who seem resistant are making a reasonable calculation.',k:'저항하는 듯 보이는 많은 사람은 합리적인 계산을 하고 있다.',n:['철자','-ant (-ent 아님)']},
+ {w:'reasonable',ipa:'/ˈriːzənəbl/',pos:'형',m:'합리적인, 타당한',s:'making a reasonable calculation',k:'합리적인 계산을 하는',n:['다의어','(가격이) 적당한']},
+ {w:'visible',ipa:'/ˈvɪzəbl/',pos:'형',m:'눈에 보이는, 뚜렷한',s:'its advantages become visible.',k:'그것의 장점이 눈에 보이게 된다.',n:['철자','-ible (-able 아님)']},
+ {w:'adapt',ipa:'/əˈdæpt/',pos:'동',m:'(상황에) 맞추다, 적응시키다',s:'Those who once hesitated begin to adapt their habits.',k:'한때 망설였던 사람들도 습관을 맞추기 시작한다.',c:['혼동','adopt 채택하다']},
+ {w:'perceive',ipa:'/pərˈsiːv/',pos:'동',m:'인식하다, 여기다',s:'how people perceive the balance between risk and reward.',k:'사람들이 위험과 보상의 균형을 어떻게 인식하는지',c:['혼동','receive 받다 (둘 다 c 뒤 ei)']},
+ {w:'reward',ipa:'/rɪˈwɔːrd/',pos:'명',m:'보상',s:'the balance between risk and reward.',k:'위험과 보상 사이의 균형',n:['짝','risk and reward 위험과 보상']}
+];
+
+const VOCAB=[
+ {id:'v1',t:'mc',kind:'문맥 속 뜻',w:'hesitation',q:'밑줄 친 단어의 뜻으로 알맞은 것은?',s:'Most others wait. This <mark>hesitation</mark> is not simply a sign of laziness.',o:['게으름','망설임','실망','반대'],a:1,e:'앞 문장에서 사람들이 <b>기다린다(wait)</b>고 했죠. 그 기다림을 가리키는 말이 hesitation, 즉 <b>망설임</b>이에요. 같은 문장의 laziness(게으름)가 함정이에요.'},
+ {id:'v2',t:'mc',kind:'문맥 속 뜻',w:'uncertain',q:'밑줄 친 단어의 뜻으로 알맞은 것은?',s:'Changing a familiar routine requires effort, and the benefits of a new tool are often <mark>uncertain</mark>.',o:['분명한','불공평한','불확실한','불필요한'],a:2,e:'<b>un(아님) + certain(확실한)</b> = 불확실한. 노력은 확실히 드는데 이점은 확실하지 않으니 망설인다는 흐름이에요.'},
+ {id:'v3',t:'mc',kind:'문맥 속 뜻',w:'resistant',q:'밑줄 친 단어의 뜻으로 알맞은 것은?',s:'In fact, many people who seem <mark>resistant</mark> are making a reasonable calculation.',o:['참을성 있는','저항하는','무관심한','열정적인'],a:1,e:'resist(저항하다) + -ant(형용사) = <b>저항하는, 반대하는</b>. 새 기술을 바로 받아들이지 않는 사람들을 말해요.'},
+ {id:'v4',t:'mc',kind:'문맥 속 뜻',w:'visible',q:'밑줄 친 단어의 뜻으로 알맞은 것은?',s:'Over time, as more people use the technology, its advantages become <mark>visible</mark>.',o:['가능한','귀중한','눈에 보이는','다양한'],a:2,e:'vis(보다) + -ible(~할 수 있는) = <b>눈에 보이는</b>. 쓰는 사람이 늘수록 장점이 <b>드러난다</b>는 뜻이에요. possible(가능한)과 헷갈리지 마세요.'},
+ {id:'v5',t:'mc',kind:'문맥 속 뜻',w:'reasonable',q:'밑줄 친 단어의 뜻으로 알맞은 것은?',s:'They are making a <mark>reasonable</mark> calculation: they compare what they might gain with what they might lose.',o:['합리적인','감정적인','비싼','계절적인'],a:0,e:'콜론(:) 뒤가 설명이에요. 얻을 것과 잃을 것을 <b>비교</b>하는 계산이니 <b>합리적인</b> 계산이죠. reason(이성) + able.'},
+ {id:'v6',t:'mc',kind:'다의어',w:'meet',q:'지문 속 meet의 뜻으로 알맞은 것은?',s:'They want to see whether the tool will actually <mark>meet</mark> their needs.',o:['만나다','충족시키다','모이다','마주치다'],a:1,e:'<b>meet + needs(필요)</b>는 "필요를 충족시키다"예요. meet은 사람이 목적어면 "만나다", 필요·조건·기한이 목적어면 "충족시키다, 맞추다"예요. <br>예) meet the deadline 마감을 맞추다'},
+ {id:'v7',t:'mc',kind:'다의어',w:'adopt',q:'adopt가 지문과 <b>같은 뜻</b>으로 쓰인 문장은?',s:'When a new technology appears, people rarely <mark>adopt</mark> it all at once.',o:['They decided to adopt a puppy from the shelter.','The school adopted a new rule this year.','The couple adopted a baby girl.'],a:1,e:'지문의 adopt는 새 기술을 <b>채택하다, 받아들이다</b>예요. 규칙을 받아들인 2번이 같은 뜻이에요. 1·3번은 <b>입양하다</b>라는 뜻이에요.'},
+ {id:'v8',t:'mc',kind:'혼동 어휘',w:'adapt',q:'문맥에 맞는 단어를 고르세요.',s:'Those who once hesitated begin to ( ? ) their habits.',o:['adopt','adapt'],a:1,e:'습관을 새 상황에 <b>맞게 바꾸는</b> 것이니 <b>adapt</b>.<br>기억법: ad<b>apt</b> ← apt(알맞은): 알맞게 맞추다 / ad<b>opt</b> ← opt(고르다): 골라서 받아들이다'},
+ {id:'v9',t:'mc',kind:'혼동 어휘',w:'perceive',q:'문맥에 맞는 단어를 고르세요.',s:'It depends on how people ( ? ) the balance between risk and reward.',o:['receive','perceive'],a:1,e:'균형을 "받는" 게 아니라 어떻게 <b>인식하는지</b>예요 → <b>perceive</b>. receive는 받다. 둘 다 <b>c 뒤에 ei</b>라는 철자도 같이 외워 두세요.'},
+ {id:'v10',t:'mc',kind:'혼동 어휘',w:'rise',q:'문맥에 맞는 단어를 고르세요.',s:'Over time, the cost of ignoring it ( ? ).',o:['rises','raises'],a:0,e:'뒤에 목적어가 없죠. <b>rise(오르다)</b>는 자동사, <b>raise(올리다)</b>는 목적어가 필요한 타동사예요.<br>예) Prices rise. / They raise prices.'},
+ {id:'v11',t:'spell',kind:'듣고 철자 쓰기',w:'hesitation',hint:'명사 · 망설임, 주저'},
+ {id:'v12',t:'spell',kind:'듣고 철자 쓰기',w:'perceive',hint:'동사 · 인식하다'},
+ {id:'v13',t:'spell',kind:'듣고 철자 쓰기',w:'resistant',hint:'형용사 · 저항하는'},
+ {id:'v14',t:'spell',kind:'듣고 철자 쓰기',w:'visible',hint:'형용사 · 눈에 보이는'},
+ {id:'v15',t:'spell',kind:'듣고 철자 쓰기',w:'reasonable',hint:'형용사 · 합리적인'},
+ {id:'s1',t:'speak',kind:'따라 말하기 (녹음 숙제)',w:'adopt',ipa:'/əˈdɑːpt/'},
+ {id:'s2',t:'speak',kind:'따라 말하기 (녹음 숙제)',w:'hesitation',ipa:'/ˌhezɪˈteɪʃən/'},
+ {id:'s3',t:'speak',kind:'따라 말하기 (녹음 숙제)',w:'perceive',ipa:'/pərˈsiːv/'}
+];
+
+const GRAMMAR=[
+ {id:'g1',s:'Most others wait, because they want to see whether the tool will actually meet their needs.',ok:true,tag:'명사절 접속사 whether',key:'whether',e:'see의 목적어 자리에서 "~인지 아닌지"를 나타내니 <b>whether</b>가 맞아요. 뒤에 주어(the tool)와 동사(will meet)를 갖춘 완전한 문장이 왔어요.'},
+ {id:'g2',s:'This hesitation is not simple a sign of laziness.',ok:false,bad:'simple',fix:['simply'],tag:'형용사 vs 부사',e:'형용사 simple은 관사 a 앞에서 명사를 꾸밀 수 없어요. "단순히 ~인 것은 아니다"는 <b>not simply</b>, 부사가 와야 해요.'},
+ {id:'g3',s:'Changing a familiar routine require effort, and the benefits are often uncertain.',ok:false,bad:'require',fix:['requires'],tag:'수일치: 동명사 주어',e:'주어는 동명사구 <b>Changing a familiar routine</b>이에요. 동명사 주어는 <b>단수</b> 취급 → <b>requires</b>.'},
+ {id:'g4',s:'The benefits of a new tool are often uncertain at first.',ok:true,tag:'수일치: 수식어 뒤 주어',key:'are',e:'주어의 핵심은 <b>benefits</b>(복수)예요. of a new tool은 꾸며 주는 말일 뿐이라 동사는 <b>are</b>가 맞아요. 바로 앞의 tool(단수)에 속지 마세요.'},
+ {id:'g5',s:'In fact, many people who seems resistant are making a reasonable calculation.',ok:false,bad:'seems',fix:['seem'],tag:'수일치: 주격 관계대명사',e:'주격 관계대명사 who 뒤 동사는 <b>선행사</b>에 맞춰요. 선행사가 many <b>people</b>(복수)이니 <b>seem</b>.'},
+ {id:'g6',s:'They compare what they might gain with which they might lose.',ok:false,bad:'which',fix:['what'],tag:'관계대명사 what',e:'with 뒤에 <b>선행사가 없고</b>, lose의 목적어가 빠진 불완전한 문장이에요. "~하는 것"을 뜻하는 <b>what</b>이 와야 해요. 앞의 what they might gain과 짝을 이뤄요.'},
+ {id:'g7',s:'As more people use the technology, its advantages become visibly.',ok:false,bad:'visibly',fix:['visible'],tag:'2형식 보어 자리',e:'become은 뒤에 <b>보어</b>가 오는 동사예요. 보어 자리에는 부사가 아니라 <b>형용사 visible</b>이 와요.'},
+ {id:'g8',s:'Over time, the cost of ignoring the technology raises.',ok:false,bad:'raises',fix:['rises'],tag:'자동사 vs 타동사',e:'raise(올리다)는 목적어가 꼭 필요한 타동사인데 뒤에 목적어가 없어요. "오르다"는 자동사 <b>rises</b>.'},
+ {id:'g9',s:'Those who once hesitated begin to adapt their habits.',ok:true,tag:'those who + 복수동사',key:'begin',e:'<b>Those who</b>는 "~하는 사람들"(복수)이라 동사 <b>begin</b>이 맞아요. begin to + 동사원형(adapt)도 맞아요.'},
+ {id:'g10',s:'The speed which an innovation spreads depends on how people perceive the risk.',ok:false,bad:'which',fix:['at which','with which'],tag:'전치사 + 관계대명사',e:'which 뒤 an innovation spreads는 빠진 성분이 없는 <b>완전한 문장</b>이에요. 그래서 관계대명사만으로는 안 되고 <b>at which</b>(= at the speed)처럼 전치사가 필요해요.'}
+];
+
+/* ============ 저장 (지금은 이 브라우저, 서버 연결 시 API로 전송) ============ */
+const KEY='ppurion_daily_v1';
+const API=null; // 예: 'https://daily.ppurion.com/api/records' — 서버 연결 시 주소만 넣으면 기록이 서버로도 전송
+let DB={name:'',records:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)DB=Object.assign(DB,JSON.parse(raw))}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+async function sync(rec){if(!API)return;try{await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})}catch(e){}}
+
+/* ============ 도구 ============ */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const WK='일월화수목금토';
+const fmtD=s=>{const d=parseD(s);return (d.getMonth()+1)+'/'+d.getDate()+' ('+WK[d.getDay()]+')'};
+$('#today').textContent=fmtD(dstr(new Date()));
+const nameI=$('#name');nameI.value=DB.name||'';
+nameI.addEventListener('input',()=>{DB.name=nameI.value.trim();persist()});
+
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));voice=vs.find(v=>/Google|Samantha|Aria|Jenny|Natural/i.test(v.name))||vs[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+const norm=s=>String(s).toLowerCase().replace(/[.,!?;:"'’]/g,' ').replace(/\s+/g,' ').trim();
+
+function lcs(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ const A=Array(n).fill(false),B=Array(m).fill(false);let i=0,j=0;
+ while(i<n&&j<m){if(a[i]===b[j]){A[i]=B[j]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+ return[A,B]}
+function diffHTML(given,ans){const[A,B]=lcs(given,ans);
+ return '<div class="note">내 답</div><div class="diff">'+[...given].map((c,i)=>A[i]?esc(c):'<span class="x">'+esc(c)+'</span>').join('')+'</div>'+
+ '<div class="note">정답</div><div class="diff">'+[...ans].map((c,i)=>B[i]?esc(c):'<span class="y">'+esc(c)+'</span>').join('')+'</div>'}
+
+/* ============ 화면 상태 ============ */
+let tab='vocab',run=null,seen=new Set(),recView='day',showClear=false;
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;run=null;showClear=false;
+ document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render();window.scrollTo(0,0)}));
+
+const passageHTML=()=>`<details class="passage"><summary>오늘의 지문 다시 보기</summary><p>${PASSAGE}</p><p class="note">시범용으로 새로 쓴 지문이에요. 정식 운영에서는 고1 모의고사 기출 지문이 들어가요.</p></details>`;
+
+function render(){
+ if(run)return renderRun();
+ if(tab==='vocab')return renderVocabHome();
+ if(tab==='grammar')return renderGramHome();
+ renderRecords();
+}
+
+/* ---------- 오늘의 어휘: 단어 카드 ---------- */
+let cur=null;
+function renderVocabHome(){
+ const done=todayRec('vocab');
+ app.innerHTML=passageHTML()+`<section class="card">
+ <h2>오늘의 단어 12개</h2>
+ <p class="lead">카드를 누르면 원어민 발음이 나오고 뜻과 지문 속 문장이 펼쳐져요. 12개를 모두 열어 보면 테스트가 열려요.</p>
+ <div class="cards">${WORDS.map((x,i)=>`<button class="wc ${seen.has(i)?'open':''}" data-i="${i}" aria-expanded="${seen.has(i)}"><span class="seen">${seen.has(i)?'✓':'🔊'}</span><div class="w">${x.w}</div><div class="ipa">${x.ipa}</div><div class="back"><b>${x.pos}</b> ${x.m}</div></button>`).join('')}</div>
+ <div id="detail"></div>
+ <div class="row"><button class="btn lime" id="start" ${seen.size<WORDS.length?'disabled':''}>어휘 테스트 시작 · ${VOCAB.filter(v=>v.t!=='speak').length}문항 + 따라 말하기 ${VOCAB.filter(v=>v.t==='speak').length}개</button>
+ <span class="note" id="cnt">${seen.size}/${WORDS.length} 확인</span></div>
+ ${done?`<p class="note" style="margin-top:10px">오늘 첫 시도 결과 ${done.score}/${done.total}점이 기록되어 있어요. 다시 풀면 연습으로만 남아요.</p>`:''}
+ </section>`;
+ app.querySelectorAll('.wc').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;seen.add(i);cur=i;speak(WORDS[i].w);
+  b.classList.add('open');b.setAttribute('aria-expanded','true');b.querySelector('.seen').textContent='✓';showDetail(i);
+  $('#cnt').textContent=seen.size+'/'+WORDS.length+' 확인';$('#start').disabled=seen.size<WORDS.length}));
+ $('#start').addEventListener('click',()=>startRun('vocab',VOCAB));
+ if(cur!==null)showDetail(cur);
+}
+function showDetail(i){const x=WORDS[i];const re=new RegExp('\\b('+x.w+')\\b','i');
+ $('#detail').innerHTML=`<div class="detail"><div class="row" style="justify-content:space-between"><div><b style="font-size:22px">${x.w}</b> <span class="note">${x.ipa}</span></div>
+ <div class="row"><button class="btn ghost" data-say="${esc(x.w)}">🔊 단어</button><button class="btn ghost" data-say="${esc(x.s)}">🔊 문장</button></div></div>
+ <div><b>${x.pos}</b> ${x.m}</div><p class="ex">${esc(x.s).replace(re,'<mark>$1</mark>')}</p><div class="note">${x.k}</div>
+ <div style="margin-top:8px">${x.n?`<span class="tag">${x.n[0]}</span>${x.n[1]} `:''}${x.c?`<br><span class="tag">${x.c[0]}</span>${x.c[1]}`:''}</div></div>`;
+ $('#detail').querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.say)));}
+
+/* ---------- 오늘의 문법 홈 ---------- */
+function renderGramHome(){const done=todayRec('grammar');
+ app.innerHTML=passageHTML()+`<section class="card"><h2>오늘의 문법 · 틀린 부분 찾기</h2>
+ <p class="lead">오늘 배운 지문의 문장 ${GRAMMAR.length}개예요. 고1 어법 문제처럼 세 단계로 풀어요.</p>
+ <ol style="margin:0 0 16px;padding-left:20px"><li><b>판단</b>: 맞는 문장인지 틀린 문장인지 고르기</li><li><b>찾기</b>: 틀렸다면 틀린 부분 누르기</li><li><b>고치기</b>: 올바른 형태를 직접 쓰기</li></ol>
+ <p class="note" style="margin:0 0 14px">세 단계를 모두 맞혀야 1문항 정답이에요.</p>
+ <button class="btn lime" id="start">문법 테스트 시작 · ${GRAMMAR.length}문항</button>
+ ${done?`<p class="note" style="margin-top:10px">오늘 첫 시도 결과 ${done.score}/${done.total}점이 기록되어 있어요. 다시 풀면 연습으로만 남아요.</p>`:''}</section>`;
+ $('#start').addEventListener('click',()=>startRun('grammar',GRAMMAR.map(g=>Object.assign({t:'gram',kind:'틀린 부분 찾기'},g))));}
+
+/* ============ 문제 진행 엔진 ============ */
+function todayRec(set){const t=dstr(new Date());return DB.records.find(r=>r.date===t&&r.set===set&&r.setId===SET.id&&!r.demo)}
+function startRun(set,items,retry){run={set,items,i:0,res:[],retry:!!retry||!!todayRec(set),t0:Date.now()};render();window.scrollTo(0,0)}
+function scored(){return run.items.filter(x=>x.t!=='speak')}
+function renderRun(){
+ if(run.i>=run.items.length)return renderResult();
+ const it=run.items[run.i],n=run.items.length,right=run.res.filter(r=>r.ok).length;
+ app.innerHTML=`<div class="prog"><span>${run.i+1}/${n}</span><div class="bar"><i style="width:${run.i/n*100}%"></i></div><span>✓ ${right}</span></div>
+ <section class="card" id="q"></section><button class="btn ghost" id="quit" style="min-height:40px">그만두기</button>`;
+ $('#quit').addEventListener('click',()=>{run=null;render()});
+ ({mc:qMC,spell:qSpell,speak:qSpeak,gram:qGram})[it.t](it,$('#q'));
+}
+function finish(rec){run.res.push(rec);const b=document.createElement('button');b.className='btn next';b.textContent=run.i+1<run.items.length?'다음 문제 →':'결과 보기';
+ b.addEventListener('click',()=>{run.i++;render();window.scrollTo(0,0)});$('#q').appendChild(b);b.focus({preventScroll:true})}
+function fbBox(ok,html){return `<div class="fb ${ok?'ok':'no'}"><b class="h">${ok?'✓ 정답이에요':'✗ 다시 확인해요'}</b>${html}</div>`}
+
+function qMC(it,el){
+ el.innerHTML=`<p class="kind">${it.kind}</p><p class="q">${it.q}</p><div class="sent">${it.s}</div>
+ <div class="opts">${it.o.map((o,i)=>`<button class="opt" data-i="${i}">${i+1}. ${esc(o)}</button>`).join('')}</div><div id="fb"></div>`;
+ const bs=el.querySelectorAll('.opt');
+ bs.forEach(b=>b.addEventListener('click',()=>{const g=+b.dataset.i,ok=g===it.a;bs.forEach(x=>x.disabled=true);
+  bs[it.a].classList.add('right');if(!ok)b.classList.add('wrong');
+  el.querySelector('#fb').innerHTML=fbBox(ok,it.e)+`<button class="btn ghost" style="margin-top:8px" id="say">🔊 ${esc(it.w)}</button>`;
+  el.querySelector('#say').addEventListener('click',()=>speak(it.w));
+  finish({id:it.id,type:it.kind,word:it.w,ok,given:it.o[g]})}));
+}
+
+function qSpell(it,el){
+ el.innerHTML=`<p class="kind">${it.kind}</p><p class="q">원어민 발음을 듣고 철자를 쓰세요.</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn lime" id="play">🔊 듣기</button><button class="btn ghost" id="slow">🐢 천천히</button><span class="note">${it.hint}</span></div>
+ <form id="f" class="row" autocomplete="off"><input class="inp" id="a" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="철자 입력" aria-label="철자 입력" style="flex:1 1 200px"><button class="btn">확인</button></form><div id="fb"></div>`;
+ const play=r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.w);u.lang='en-US';u.rate=r;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}};
+ el.querySelector('#play').addEventListener('click',()=>play(.85));el.querySelector('#slow').addEventListener('click',()=>play(.5));
+ const inp=el.querySelector('#a');inp.focus({preventScroll:true});
+ el.querySelector('#f').addEventListener('submit',ev=>{ev.preventDefault();const g=inp.value.trim().toLowerCase();if(!g)return;
+  inp.disabled=true;ev.target.querySelector('button').disabled=true;
+  if(g===it.w){el.querySelector('#fb').innerHTML=fbBox(true,`<b>${it.w}</b> ${it.hint}`);return finish({id:it.id,type:it.kind,word:it.w,ok:true,given:g})}
+  let left=3;
+  el.querySelector('#fb').innerHTML=fbBox(false,diffHTML(g,it.w)+`<p style="margin:10px 0 6px">틀린 글자를 확인하고 정답을 <b>3번</b> 직접 입력하세요. <span id="left">남은 횟수 3</span></p>
+  <form id="f2" class="row" autocomplete="off"><input class="inp" id="b" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="정답 따라 입력" style="flex:1 1 200px"><button class="btn">입력</button></form><p class="note" id="m2"></p>`);
+  const b=el.querySelector('#b');b.focus({preventScroll:true});
+  el.querySelector('#f2').addEventListener('submit',e2=>{e2.preventDefault();const v=b.value.trim().toLowerCase();
+   if(v===it.w){left--;el.querySelector('#left').textContent=left?'남은 횟수 '+left:'완료 ✓';el.querySelector('#m2').textContent='';b.value='';play(.85);
+    if(!left){b.disabled=true;e2.target.querySelector('button').disabled=true;finish({id:it.id,type:it.kind,word:it.w,ok:false,given:g})}}
+   else{el.querySelector('#m2').textContent='철자가 달라요. 위의 정답을 보고 다시 입력하세요.';b.select()}});
+ });
+}
+
+function qSpeak(it,el){
+ el.innerHTML=`<p class="kind">${it.kind}</p><p class="q">원어민 발음을 듣고 따라 말한 뒤 녹음하세요.</p>
+ <div class="say">${it.w}</div><div class="note">${it.ipa}</div>
+ <div class="rec"><button class="btn lime" id="play">🔊 원어민 발음</button><button class="btn" id="rec">● 녹음</button><button class="btn ghost" id="stop" disabled>■ 중지</button><button class="btn ghost" id="mine" disabled>▶ 내 녹음</button></div>
+ <div id="st" class="note"></div><div id="fb"></div>`;
+ const st=el.querySelector('#st'),R=el.querySelector('#rec'),S=el.querySelector('#stop'),M=el.querySelector('#mine');
+ el.querySelector('#play').addEventListener('click',()=>speak(it.w));
+ let mr=null,chunks=[],url=null,heard='',sr=null,done=false;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const submit=(status)=>{if(done)return;done=true;finish({id:it.id,type:it.kind,word:it.w,ok:null,speak:status,heard})};
+ R.addEventListener('click',async()=>{
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   chunks=[];heard='';mr=new MediaRecorder(stream);mr.ondataavailable=e=>chunks.push(e.data);
+   mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||'audio/webm'}));M.disabled=false;check()};
+   mr.start();R.disabled=true;S.disabled=false;st.innerHTML='<span class="dot"></span> 녹음 중… 말한 뒤 ■ 중지를 누르세요';
+   if(SR){try{sr=new SR();sr.lang='en-US';sr.maxAlternatives=5;sr.onresult=e=>{heard=[...e.results[0]].map(a=>a.transcript).join(' | ')};sr.start()}catch(e){sr=null}}
+  }catch(e){st.innerHTML='';el.querySelector('#fb').innerHTML=`<div class="dlg">마이크를 쓸 수 없어요. 주소창 왼쪽(또는 휴대폰 브라우저 설정)에서 이 사이트의 <b>마이크 권한을 허용</b>한 뒤 다시 눌러 주세요. 지금 녹음할 수 없으면 건너뛰고, 나중에 다시 녹음해도 돼요.</div>`;
+   const b=document.createElement('button');b.className='btn ghost next';b.textContent='지금은 건너뛰기';b.addEventListener('click',()=>{b.remove();submit('skip')});el.querySelector('#fb').appendChild(b)}
+ });
+ S.addEventListener('click',()=>{S.disabled=true;R.disabled=false;R.textContent='● 다시 녹음';try{mr&&mr.stop()}catch(e){}try{sr&&sr.stop()}catch(e){}st.textContent='채점 중…'});
+ M.addEventListener('click',()=>{if(url){const a=new Audio(url);a.play().catch(()=>{})}});
+ function check(){setTimeout(()=>{
+  let html,ok;
+  if(!SR){ok=true;html='녹음이 저장됐어요. 이 브라우저는 자동 발음 확인을 지원하지 않아 원장님이 직접 들어 보고 확인해요.'}
+  else if(new RegExp('\\b'+it.w+'\\b','i').test(heard)){ok=true;html=`AI가 <b>${it.w}</b>로 정확히 알아들었어요.`}
+  else{ok=false;html=`AI에게는 <b>${esc(heard.split(' | ')[0]||'(인식 안 됨)')}</b>로 들렸어요. 원어민 발음을 다시 듣고 강세 위치(${it.ipa})에 주의해서 다시 녹음해 보세요.`}
+  el.querySelector('#fb').innerHTML=fbBox(ok,html)+`<button class="btn lime next" id="sub">녹음 제출</button>`;st.textContent='';
+  el.querySelector('#sub').addEventListener('click',e=>{e.target.remove();submit(ok?'pass':'retry-needed')});
+ },500)}
+}
+
+function qGram(it,el){
+ const toks=it.s.split(' ');
+ const clean=w=>w.replace(/[.,!?;:]/g,'').toLowerCase();
+ const badIdx=it.ok?-1:toks.findIndex(w=>clean(w)===it.bad);
+ const keyIdx=it.ok?toks.findIndex(w=>clean(w)===it.key):badIdx;
+ const r={id:it.id,type:it.tag,ok:false,judge:false,locate:null,fix:null};
+ const steps=k=>`<div class="steps">${['1 판단','2 찾기','3 고치기'].map((s,i)=>`<span class="${i<k?'on':''}">${s}</span>`).join('')}</div>`;
+ const sentHTML=(mode)=>toks.map((w,i)=>`<button class="tok" data-i="${i}" ${mode==='pick'?'':'disabled'}>${esc(w)}</button>`).join(' ');
+ el.innerHTML=`<p class="kind">틀린 부분 찾기 · 고1 어법</p>${steps(1)}<p class="q">이 문장은 어법상 맞을까요?</p>
+ <div class="sent toks" id="ss">${sentHTML()}</div><div class="ox"><button class="opt" data-v="o">⭕ 맞는 문장</button><button class="opt" data-v="x">❌ 틀린 문장</button></div><div id="fb"></div>`;
+ const ss=el.querySelector('#ss'),fb=el.querySelector('#fb');
+ const mark=(i,c)=>{const t=ss.querySelector(`[data-i="${i}"]`);t&&t.classList.add(c)};
+ const tail=()=>`<p style="margin:8px 0 0"><span class="tag">문법 포인트</span>${it.tag}</p>`;
+ el.querySelectorAll('.ox .opt').forEach(b=>b.addEventListener('click',()=>{
+  const sayO=b.dataset.v==='o';el.querySelectorAll('.ox .opt').forEach(x=>x.disabled=true);
+  el.querySelector(`.ox [data-v="${it.ok?'o':'x'}"]`).classList.add('right');
+  if(sayO!==it.ok)b.classList.add('wrong');
+  if(it.ok){r.judge=sayO;r.ok=sayO;mark(keyIdx,'hit');
+   fb.innerHTML=fbBox(sayO,(sayO?'':'이 문장은 <b>맞는 문장</b>이에요. ')+it.e+tail());return finish(r)}
+  if(sayO){mark(badIdx,'hit');r.judge=false;
+   fb.innerHTML=fbBox(false,`틀린 문장이에요. <b>${esc(it.bad)} → ${esc(it.fix[0])}</b><br>`+it.e+tail());return finish(r)}
+  r.judge=true;el.querySelector('.steps').outerHTML=steps(2);
+  el.querySelector('.q').textContent='틀린 부분을 눌러 주세요.';ss.innerHTML=sentHTML('pick');
+  ss.querySelectorAll('.tok').forEach(t=>t.addEventListener('click',()=>{const i=+t.dataset.i;
+   ss.querySelectorAll('.tok').forEach(x=>x.disabled=true);r.locate=i===badIdx;
+   if(!r.locate)t.classList.add('pick');mark(badIdx,'hit');
+   el.querySelector('.steps').outerHTML=steps(3);el.querySelector('.q').textContent='올바르게 고쳐 쓰세요.';
+   fb.innerHTML=(r.locate?`<div class="fb ok"><b class="h">✓ 위치 정답</b></div>`:`<div class="fb no"><b class="h">✗ 틀린 부분은 형광 표시된 <u>${esc(it.bad)}</u>예요</b></div>`)+
+   `<form id="fx" class="row" style="margin-top:12px" autocomplete="off"><span style="font-weight:800">${esc(it.bad)} →</span><input class="inp" id="fi" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="고쳐 쓰기" style="flex:1 1 160px"><button class="btn">확인</button></form><div id="fb2"></div>`;
+   const fi=fb.querySelector('#fi');fi.focus({preventScroll:true});
+   fb.querySelector('#fx').addEventListener('submit',e=>{e.preventDefault();const v=norm(fi.value);if(!v)return;
+    fi.disabled=true;e.target.querySelector('button').disabled=true;
+    const ok=it.fix.some(a=>{const A=norm(a);return v===A||(' '+v+' ').includes(' '+A+' ')});
+    r.fix=ok;r.given=fi.value;r.ok=r.judge&&r.locate&&ok;
+    fb.querySelector('#fb2').innerHTML=fbBox(ok,(ok?'':`정답: <b>${esc(it.bad)} → ${esc(it.fix[0])}</b><br>`)+it.e+tail()+
+     (r.ok?'':`<p class="note" style="margin:6px 0 0">판단 ${r.judge?'✓':'✗'} · 찾기 ${r.locate?'✓':'✗'} · 고치기 ${ok?'✓':'✗'}</p>`));
+    finish(r)});
+  }));
+ }));
+}
+
+/* ---------- 결과 ---------- */
+function renderResult(){
+ const items=run.items,res=run.res,sc=res.filter(r=>r.ok!==null),score=sc.filter(r=>r.ok).length,total=sc.length;
+ const wrong=res.filter(r=>r.ok===false);
+ if(!run.saved){run.saved=true;
+  if(!run.retry){const rec={id:Date.now().toString(36),date:dstr(new Date()),ts:new Date().toISOString(),student:DB.name||'이름 없음',track:SET.track,setId:SET.id,set:run.set,score,total,sec:Math.round((Date.now()-run.t0)/1000),items:res};
+   DB.records.push(rec);persist();sync(rec)}}
+ const tags={};wrong.forEach(r=>{tags[r.type]=(tags[r.type]||0)+1});
+ const sp=res.filter(r=>r.ok===null);
+ app.innerHTML=`<section class="card"><p class="kind">${run.set==='vocab'?'오늘의 어휘':'오늘의 문법'} 결과 ${run.retry?'<span class="pill g">연습 · 기록 안 됨</span>':'<span class="pill">기록 저장됨</span>'}</p>
+ <div class="row" style="align-items:flex-end;gap:14px"><div class="score">${score}<span style="font-size:24px;color:var(--sub)"> / ${total}</span></div><div class="note">${Math.round(score/total*100)}점 · ${DB.name?esc(DB.name):'이름 없음'}</div></div>
+ ${wrong.length?`<h3 style="margin:18px 0 6px;font-size:17px">다시 볼 것</h3><ul class="res" style="padding-left:20px;margin:0">${wrong.map(r=>{const it=items.find(x=>x.id===r.id);
+   return `<li>${run.set==='vocab'?`<b>${esc(r.word)}</b> <span class="note">${esc(r.type)}</span>`:`<span class="note">${esc(r.type)}</span> · ${esc(it.ok?it.key+' (맞는 문장)':it.bad+' → '+it.fix[0])}`}</li>`}).join('')}</ul>`:'<p style="margin:14px 0 0;font-weight:700">전부 맞혔어요!</p>'}
+ ${Object.keys(tags).length&&run.set==='grammar'?`<p style="margin:12px 0 0"><span class="tag">약한 포인트</span>${Object.keys(tags).map(esc).join(', ')}</p>`:''}
+ ${sp.length?`<p class="note" style="margin:12px 0 0">따라 말하기 ${sp.length}개: ${sp.map(r=>esc(r.word)+' '+({pass:'✓ 통과','retry-needed':'⚠ 원장 확인',skip:'– 건너뜀'}[r.speak]||'')).join(' · ')}</p>`:''}
+ <div class="row" style="margin-top:18px">${wrong.length?'<button class="btn lime" id="again">틀린 문제만 다시 풀기</button>':''}<button class="btn ghost" id="rec">내 기록 보기</button><button class="btn ghost" id="home">처음으로</button></div></section>`;
+ const again=$('#again');if(again)again.addEventListener('click',()=>{const ids=new Set(wrong.map(r=>r.id));startRun(run.set,items.filter(x=>ids.has(x.id)),true)});
+ $('#rec').addEventListener('click',()=>document.querySelector('[data-tab="records"]').click());
+ $('#home').addEventListener('click',()=>{run=null;render()});
+}
+
+/* ---------- 내 기록: 일별 / 주별 ---------- */
+function monday(d){const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);x.setHours(0,0,0,0);return x}
+function byDay(){const m={};DB.records.forEach(r=>{(m[r.date]=m[r.date]||{date:r.date,demo:r.demo})[r.set]=r});return Object.values(m).sort((a,b)=>b.date.localeCompare(a.date))}
+const pct=r=>r?Math.round(r.score/r.total*100):null;
+const meter=(lab,r,g)=>`<div class="mt"><span>${lab}</span><div class="bar"><i class="${g?'g':''}" style="width:${pct(r)||0}%"></i></div><b>${r?r.score+'/'+r.total:'–'}</b></div>`;
+function renderRecords(){
+ const days=byDay();
+ let body='';
+ if(!days.length)body=`<p class="lead">아직 기록이 없어요. 오늘의 어휘나 문법 테스트를 끝내면 여기에 자동으로 쌓여요.</p>`;
+ else if(recView==='day')body=days.map(d=>`<div class="day"><div><b>${fmtD(d.date)}</b>${d.demo?'<span class="demo">예시</span>':''}</div><div>${meter('어휘',d.vocab)}${meter('문법',d.grammar,1)}</div></div>`).join('');
+ else{const wk={};days.forEach(d=>{const k=dstr(monday(parseD(d.date)));(wk[k]=wk[k]||[]).push(d)});
+  body=Object.keys(wk).sort().reverse().map(k=>{const ds=wk[k],m=parseD(k),end=new Date(m);end.setDate(m.getDate()+6);
+   const recs=DB.records.filter(r=>dstr(monday(parseD(r.date)))===k);
+   const avg=s=>{const a=recs.filter(r=>r.set===s);return a.length?Math.round(a.reduce((t,r)=>t+r.score/r.total,0)/a.length*100):null};
+   const tags={},words={};recs.forEach(r=>r.items.forEach(i=>{if(i.ok===false){if(r.set==='grammar')tags[i.type]=(tags[i.type]||0)+1;else if(i.word)words[i.word]=(words[i.word]||0)+1}}));
+   const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5);
+   const cells=[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);const f=ds.find(x=>x.date===dstr(d));
+    return `<div class="wd ${f?'has':''}">${WK[d.getDay()]}<b>${f?(pct(f.vocab)??'–')+'<i>'+(pct(f.grammar)??'–')+'</i>':'·'}</b></div>`}).join('');
+   return `<div style="padding:12px 0;border-top:1px solid var(--line)"><b>${m.getMonth()+1}/${m.getDate()} ~ ${end.getMonth()+1}/${end.getDate()}</b>${ds.some(d=>d.demo)?'<span class="demo">예시 포함</span>':''}
+   <div class="week">${cells}</div><p class="note" style="margin:-4px 0 8px">칸 안 숫자: 위 어휘 · 아래 문법 (100점 기준)</p>
+   <div class="kpi"><div>학습한 날<b>${ds.length}일</b></div><div>어휘 평균<b>${avg('vocab')??'–'}</b></div><div>문법 평균<b>${avg('grammar')??'–'}</b></div></div>
+   ${top(tags).length?`<p style="margin:4px 0"><span class="tag">약한 문법</span>${top(tags).map(([t,n])=>esc(t)+' '+n+'회').join(', ')}</p>`:''}
+   ${top(words).length?`<p style="margin:4px 0"><span class="tag">자주 틀린 단어</span>${top(words).map(([w,n])=>esc(w)+' '+n+'회').join(', ')}</p>`:''}</div>`}).join('')}
+ app.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">내 기록 ${DB.name?'· '+esc(DB.name):''}</h2>
+ <div class="seg" role="group" aria-label="보기 단위"><button data-v="day" aria-pressed="${recView==='day'}">일별</button><button data-v="week" aria-pressed="${recView==='week'}">주별</button></div></div>
+ ${body}</section>
+ <section class="card"><p class="note" style="margin:0 0 10px">기록은 문제를 다 풀면 자동 저장돼요. 시범 버전은 이 기기에 저장되고, 서버에 올리면 원장님 화면에서 학생별로 모아 볼 수 있어요.</p>
+ <div class="row"><button class="btn ghost" id="demo">예시 기록 채우기 (시연용)</button><button class="btn ghost" id="clr">기록 지우기</button></div>
+ ${showClear?`<div class="dlg">모든 기록을 지울까요? 되돌릴 수 없어요.<div class="row" style="margin-top:8px"><button class="btn" id="yes" style="background:var(--red);color:#fff">지우기</button><button class="btn ghost" id="no">취소</button></div></div>`:''}</section>`;
+ app.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{recView=b.dataset.v;renderRecords()}));
+ $('#demo').addEventListener('click',addDemo);
+ $('#clr').addEventListener('click',()=>{showClear=true;renderRecords()});
+ if(showClear){$('#yes').addEventListener('click',()=>{DB.records=[];persist();showClear=false;seen.clear();renderRecords()});$('#no').addEventListener('click',()=>{showClear=false;renderRecords()})}
+}
+function addDemo(){
+ DB.records=DB.records.filter(r=>!r.demo);
+ const vw=['hesitation','perceive','resistant','visible','reasonable','adapt','meet','adopt'],gt=GRAMMAR.filter(g=>!g.ok).map(g=>g.tag);
+ let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ const d=new Date();d.setHours(0,0,0,0);let k=0;
+ while(k<9){d.setDate(d.getDate()-1);if(d.getDay()===0||d.getDay()===6)continue;k++;
+  const ds=dstr(d),vs=9+Math.floor(rnd()*7),gs=4+Math.floor(rnd()*7);
+  DB.records.push({id:'demo'+k+'v',date:ds,demo:true,set:'vocab',setId:'demo',score:vs,total:15,items:[...Array(15-vs)].map((_,i)=>({ok:false,word:vw[Math.floor(rnd()*vw.length)]}))});
+  DB.records.push({id:'demo'+k+'g',date:ds,demo:true,set:'grammar',setId:'demo',score:gs,total:10,items:[...Array(10-gs)].map(()=>({ok:false,type:gt[Math.floor(rnd()*gt.length)]}))});}
+ persist();renderRecords();
+}
+
+render();
+}
+</script>
+</body>
+</html>
