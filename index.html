@@ -35,6 +35,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-o
 .tabs{display:flex;gap:4px;margin-top:14px}
 .tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:#aaa;font-weight:700;padding:10px 4px 12px;min-height:44px}
 .tab[aria-selected=true]{color:#fff;border-color:var(--lime)}
+.subj{display:inline-flex;gap:4px;margin-top:10px}
+.subj a{font-size:13px;font-weight:700;color:#aaa;text-decoration:none;border:1px solid #444;border-radius:999px;padding:3px 12px}
+.subj a.on{background:var(--lime);color:#111;border-color:var(--lime)}
 </style>
 <header class="top">
  <div class="wrap">
@@ -43,6 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-o
    <label class="who"><span class="meta">이름</span><input id="name" maxlength="12" placeholder="이름 입력" aria-label="학생 이름"></label>
   </div>
   <p class="meta" style="margin:8px 0 0"><span id="today"></span> · 영어 고1 트랙 · Day 1 <span style="color:var(--lime)">시범 운영</span></p>
+  <nav class="subj" aria-label="과목"><a href="index.html" class="on" aria-current="page">영어</a><a href="math.html">수학</a></nav>
   <nav class="tabs" role="tablist">
    <button class="tab" role="tab" data-tab="vocab" aria-selected="true">어휘</button>
    <button class="tab" role="tab" data-tab="grammar" aria-selected="false">문법</button>

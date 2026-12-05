@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>뿌리온 수학 데일리 테스트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: 시험지처럼 차분하고 정확하게. 풀 때는 조용히, 제출하면 한 번에 채점.
+   IDEA: 뿌리온 검정 표지의 수학 시험지 + 라임 채점 펜.
+   PICTURE: 지금 푸는 문제 카드와 1~10 답안 번호판.
+   COLOUR and TYPE: 검정 #111, 라임 #E4F53C, 빨강 #FF2D2D. Noto Sans KR + KaTeX 수식.
+   LAYOUT: 모바일 한 열, 최대 720px. 탭(오늘의 테스트/내 기록) → 번호판 → 문제 → 이전/다음/제출. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3ee,#0d0d0d);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#141414,#f2f2f2);--sub:light-dark(#666,#a5a5a5);--line:light-dark(#e3e3dc,#2e2e2e);--lime:#E4F53C;--red:#FF2D2D;--ok:light-dark(#2f7d1e,#c9e83a);--soft:light-dark(#f7f9dc,#262a10);--bad:light-dark(#fde9e9,#3a1616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.katex{font-size:1.08em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#111;color:#fff;padding:16px 0 0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{background:var(--lime);color:#111;font-weight:900;font-size:20px;padding:2px 10px;letter-spacing:-.5px}
+.meta{font-size:13px;color:#bbb}
+.who{display:flex;gap:6px;align-items:center}
+.who input{width:110px;font-size:16px;padding:6px 10px;border-radius:999px;border:1px solid #444;background:#1d1d1d;color:#fff}
+.tabs{display:flex;gap:4px;margin-top:14px}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:#aaa;font-weight:700;padding:10px 4px 12px;min-height:44px}
+.tab[aria-selected=true]{color:#fff;border-color:var(--lime)}
+.subj{display:inline-flex;gap:4px;margin-top:10px}
+.subj a{font-size:13px;font-weight:700;color:#aaa;text-decoration:none;border:1px solid #444;border-radius:999px;padding:3px 12px}
+.subj a.on{background:var(--lime);color:#111;border-color:var(--lime)}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="brand">
+   <div><span class="logo">뿌리ON</span> <b style="margin-left:6px">데일리 테스트</b></div>
+   <label class="who"><span class="meta">이름</span><input id="name" maxlength="12" placeholder="이름 입력" aria-label="학생 이름"></label>
+  </div>
+  <p class="meta" style="margin:8px 0 0"><span id="today"></span> · 수학 고1 트랙 · 공통수학1 다항식 <span style="color:var(--lime)">시범 운영</span></p>
+  <nav class="subj" aria-label="과목"><a href="index.html">영어</a><a href="math.html" class="on" aria-current="page">수학</a></nav>
+  <nav class="tabs" role="tablist">
+   <button class="tab" role="tab" data-tab="test" aria-selected="true">오늘의 테스트</button>
+   <button class="tab" role="tab" data-tab="records" aria-selected="false">내 기록</button>
+  </nav>
+ </div>
+</header>
+
+<style>
+main{padding:18px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 14px}
+h2{font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px}
+.note{font-size:13px;color:var(--sub)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 20px;border-radius:999px;border:0;font-weight:800;background:#111;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:#f2f2f2;color:#111}}
+:root[data-theme=dark] .btn{background:#f2f2f2;color:#111}
+.btn.lime{background:var(--lime);color:#111}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--lime);color:#111}
+.pill.g{background:var(--line);color:var(--ink)}
+.tag{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-right:4px;color:var(--sub)}
+.dlg{background:var(--bad);border-radius:12px;padding:12px 14px;margin-top:10px}
+</style>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<style>
+.bar0{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:0 0 12px}
+.num{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:14px;padding:0}
+.num.ans{background:#111;color:var(--lime);border-color:#111}
+.num.cur{outline:3px solid var(--lime);outline-offset:1px}
+.num.o{background:var(--soft);border-color:var(--ok);color:var(--ok)}
+.num.x{background:var(--bad);border-color:var(--red);color:var(--red)}
+.qno{font-size:13px;font-weight:800;color:var(--sub);margin:0 0 4px}
+.qt{font-size:17px;line-height:1.9;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;font-size:16px}
+.opt.sel{border-color:#111;background:var(--soft);font-weight:700}
+.opt.right{border-color:var(--ok);background:var(--soft)}
+.opt.wrong{border-color:var(--red);background:var(--bad)}
+.inp{flex:1 1 160px;font-size:20px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums}
+.keys{display:flex;gap:6px;margin-top:8px}
+.key{min-width:48px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:18px}
+.nav{display:flex;gap:8px;margin-top:16px}
+.nav .btn{flex:1}
+.fb{border-radius:14px;padding:14px 16px;margin:14px 0 0;font-size:15px;line-height:1.8}
+.fb.ok{background:var(--soft);border:1.5px solid var(--lime)}
+.fb.no{background:var(--bad);border:1.5px solid var(--red)}
+</style>
+
+<style>
+.score{font-size:52px;font-weight:900;line-height:1}
+.rq{border-top:1px solid var(--line);padding:14px 0}
+.rq:first-of-type{border-top:0}
+.rq summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start;min-height:28px}
+.rq summary::-webkit-details-marker{display:none}
+.mk{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px}
+.mk.o{background:var(--lime);color:#111}.mk.x{background:var(--red);color:#fff}
+.sol{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px;line-height:1.9}
+.sol ol{margin:4px 0 0;padding-left:20px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.kpi div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px}
+.kpi b{display:block;font-size:clamp(20px,6vw,26px);font-weight:900}
+.unit{display:grid;grid-template-columns:7.5em 1fr 3.2em;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.ub{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.ub i{display:block;height:100%;background:var(--lime)}
+.unit b{text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.day{display:grid;grid-template-columns:5.5em 1fr 4.5em;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.demo{font-size:11px;font-weight:700;color:var(--sub);border:1px dashed var(--sub);border-radius:5px;padding:0 4px;margin-left:4px}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+/* ============ 오늘의 수학 · 공통수학1 다항식 10문항 (시범용 변형 문항) ============ */
+const SET={id:'M1-D001',track:'수학 고1',title:'공통수학1 · 다항식',minutes:25};
+const Q=[
+ {id:'m1',unit:'다항식의 연산',t:'mc',q:'두 다항식 $A=2x^2-3xy+y^2$, $B=x^2+xy-4y^2$에 대하여 $2A-3B+X=A+B$를 만족시키는 다항식 $X$는?',
+  o:['$2x^2+7xy-17y^2$','$2x^2-7xy+17y^2$','$-2x^2+7xy-17y^2$','$2x^2+7xy+17y^2$','$-2x^2-7xy+17y^2$'],a:0,
+  s:['$X$에 대해 정리하면 $X=(A+B)-(2A-3B)=-A+4B$','$-A=-2x^2+3xy-y^2$, $4B=4x^2+4xy-16y^2$','동류항끼리 더하면 $X=2x^2+7xy-17y^2$']},
+ {id:'m2',unit:'다항식의 연산',t:'num',q:'$x$에 대한 다항식 $(3x^2-x+2)(x^2+kx-1)$의 전개식에서 $x$의 계수가 $7$일 때, 상수 $k$의 값을 구하시오.',a:'3',
+  s:['$x$항이 나오는 곱만 찾아요: $(-x)\\times(-1)=x$, $2\\times kx=2kx$','$x$의 계수는 $1+2k$','$1+2k=7$에서 $k=3$']},
+ {id:'m3',unit:'곱셈 공식의 변형',t:'num',q:'$a+b=5$, $ab=3$일 때, $a^3+b^3$의 값을 구하시오.',a:'80',
+  s:['곱셈 공식의 변형: $a^3+b^3=(a+b)^3-3ab(a+b)$','$=5^3-3\\times3\\times5=125-45$','$=80$']},
+ {id:'m4',unit:'곱셈 공식의 변형',t:'mc',q:'$x-y=3$, $x^2+y^2=17$일 때, $x^3-y^3$의 값은?',o:['$54$','$57$','$60$','$63$','$66$'],a:3,
+  s:['먼저 $xy$를 구해요: $(x-y)^2=x^2+y^2-2xy$에서 $9=17-2xy$, $xy=4$','$x^3-y^3=(x-y)^3+3xy(x-y)$','$=27+3\\times4\\times3=27+36=63$']},
+ {id:'m5',unit:'다항식의 나눗셈',t:'mc',q:'다항식 $x^3+2x^2-x+5$를 $x^2+x-1$로 나누었을 때의 나머지는?',o:['$-x+6$','$x+6$','$-x+4$','$x-6$','$2x+5$'],a:0,
+  s:['몫의 첫 항은 $x$: $x(x^2+x-1)=x^3+x^2-x$를 빼면 $x^2+0x+5$','몫의 다음 항은 $1$: $1\\times(x^2+x-1)$을 빼면 $-x+6$','몫 $x+1$, 나머지 $-x+6$ (검산: $(x^2+x-1)(x+1)+(-x+6)$이 원래 식)']},
+ {id:'m6',unit:'항등식',t:'num',q:'등식 $2x^2+ax-3=(x+1)(bx+c)$가 $x$에 대한 항등식일 때, 세 상수 $a,b,c$에 대하여 $a+b+c$의 값을 구하시오.',a:'-2',
+  s:['우변을 전개: $bx^2+(b+c)x+c$','계수 비교: $x^2$에서 $b=2$, 상수항에서 $c=-3$, $x$에서 $a=b+c=-1$','$a+b+c=-1+2+(-3)=-2$']},
+ {id:'m7',unit:'나머지 정리',t:'num',q:'다항식 $f(x)=x^3-2x^2+kx+4$를 $x-2$로 나누었을 때의 나머지가 $10$일 때, 상수 $k$의 값을 구하시오.',a:'3',
+  s:['나머지 정리: $x-2$로 나눈 나머지는 $f(2)$','$f(2)=8-8+2k+4=2k+4$','$2k+4=10$에서 $k=3$']},
+ {id:'m8',unit:'인수 정리',t:'mc',q:'다항식 $x^3+ax^2-5x+6$이 $x-1$로 나누어떨어질 때, 이 다항식을 $x+1$로 나누었을 때의 나머지는? (단, $a$는 상수)',o:['$4$','$6$','$8$','$10$','$12$'],a:2,
+  s:['인수 정리: $x-1$로 나누어떨어지면 $f(1)=0$','$1+a-5+6=0$에서 $a=-2$','$x+1$로 나눈 나머지는 $f(-1)=-1-2+5+6=8$']},
+ {id:'m9',unit:'인수분해',t:'mc',q:'$(x^2+2x)(x^2+2x-2)-3$을 인수분해하면?',o:['$(x+3)(x-1)(x+1)^2$','$(x-3)(x+1)(x-1)^2$','$(x+3)(x+1)(x-1)^2$','$(x^2+2x+3)(x+1)^2$','$(x+3)(x-1)(x^2+1)$'],a:0,
+  s:['공통부분 $x^2+2x=X$로 치환: $X(X-2)-3=X^2-2X-3$','$=(X-3)(X+1)=(x^2+2x-3)(x^2+2x+1)$','$=(x+3)(x-1)(x+1)^2$']},
+ {id:'m10',unit:'인수분해',t:'num',q:'$x^3-2x^2-5x+6=(x+a)(x+b)(x+c)$일 때, 세 상수 $a,b,c$에 대하여 $a^2+b^2+c^2$의 값을 구하시오.',a:'14',
+  s:['인수 정리로 근 찾기: $f(1)=1-2-5+6=0$이므로 $x-1$이 인수','조립제법으로 나누면 몫은 $x^2-x-6=(x+2)(x-3)$','$(x-1)(x+2)(x-3)$이므로 $a,b,c$는 $-1,2,-3$ → $1+4+9=14$']}
+];
+const UNITS=[...new Set(Q.map(q=>q.unit))];
+
+/* ============ 저장 ============ */
+const KEY='ppurion_math_v1';const API=null;
+let DB={name:'',records:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)DB=Object.assign(DB,JSON.parse(raw))}catch(e){}
+try{const en=JSON.parse(localStorage.getItem('ppurion_daily_v1')||'{}');if(!DB.name&&en.name)DB.name=en.name}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+async function sync(rec){if(!API)return;try{await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})}catch(e){}}
+
+/* ============ 도구 ============ */
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const WK='일월화수목금토';const fmtD=s=>{const d=parseD(s);return (d.getMonth()+1)+'/'+d.getDate()+' ('+WK[d.getDay()]+')'};
+const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+$('#today').textContent=fmtD(dstr(new Date()));
+const nameI=$('#name');nameI.value=DB.name||'';nameI.addEventListener('input',()=>{DB.name=nameI.value.trim();persist()});
+function tex(el){try{renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}
+/* 단답형 채점: 정수·소수·분수(3/4, -2/3)를 값으로 비교 */
+function val(s){s=String(s).replace(/\s/g,'').replace(/[−–]/g,'-');if(!s)return null;
+ let m=s.match(/^(-?)(\d+)\/(\d+)$/);if(m){const v=(+m[2])/(+m[3]);return m[1]?-v:v}
+ if(/^-?\d+(\.\d+)?$/.test(s))return +s;return NaN}
+const okNum=(g,a)=>{const v=val(g);return v!==null&&!isNaN(v)&&Math.abs(v-val(a))<1e-9};
+
+/* ============ 화면 ============ */
+let tab='test',run=null,recView='day',showClear=false,tick=null;
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(run&&!run.done&&!confirmLeave())return;tab=b.dataset.tab;
+ document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render();window.scrollTo(0,0)}));
+function confirmLeave(){return true}
+function render(){if(tab==='records')return renderRecords();if(run)return run.done?renderResult():renderExam();renderHome()}
+const todayRec=()=>DB.records.find(r=>r.date===dstr(new Date())&&r.setId===SET.id&&!r.demo);
+
+function renderHome(){const done=todayRec();
+ app.innerHTML=`<section class="card"><p class="note" style="margin:0 0 4px">수학 고1 · Day 1</p><h2>오늘의 테스트 · ${SET.title}</h2>
+ <p class="lead">${Q.length}문항 (객관식 ${Q.filter(q=>q.t==='mc').length} · 단답형 ${Q.filter(q=>q.t==='num').length}) · 권장 시간 ${SET.minutes}분</p>
+ <ul style="margin:0 0 16px;padding-left:20px;line-height:1.9"><li>시험처럼 <b>끝까지 다 푼 뒤 제출</b>하면 점수와 해설지가 한 번에 열려요.</li>
+ <li>번호판으로 문제를 오가며 답을 고칠 수 있어요.</li><li>단답형은 숫자로 입력해요. 음수는 <b>−</b>, 분수는 <b>3/4</b>처럼 쓰세요.</li></ul>
+ <button class="btn lime" id="start">테스트 시작</button>
+ ${done?`<p class="note" style="margin-top:10px">오늘 첫 시도 ${done.score}/${done.total}점이 기록되어 있어요. 다시 풀면 연습으로만 남아요.</p>`:''}
+ <p class="note" style="margin:14px 0 0">시범용으로 새로 만든 변형 문항이에요.</p></section>
+ <section class="card"><p class="note" style="margin:0 0 6px">오늘 다루는 단원</p><div class="row">${UNITS.map(u=>`<span class="pill g">${u}</span>`).join('')}</div></section>`;
+ $('#start').addEventListener('click',()=>startExam(Q.map(q=>q.id),false));
+}
+
+function startExam(ids,practice){clearInterval(tick);
+ run={ids,practice,i:0,ans:{},t0:Date.now(),sec:0,done:false,retry:practice||!!todayRec(),saved:false,warn:false,checked:{}};
+ tick=setInterval(()=>{if(!run||run.done)return clearInterval(tick);run.sec=Math.round((Date.now()-run.t0)/1000);const t=$('#tm');if(t)t.textContent=mmss(run.sec)},1000);
+ render();window.scrollTo(0,0)}
+const QQ=id=>Q.find(q=>q.id===id);
+
+function renderExam(){
+ const id=run.ids[run.i],q=QQ(id),n=run.ids.length,a=run.ans[id];
+ const answered=run.ids.filter(x=>run.ans[x]!==undefined&&run.ans[x]!=='').length;
+ const chk=run.checked[id];
+ app.innerHTML=`<div class="bar0"><span class="note">${run.practice?'오답 다시 풀기 · 바로 채점':'답한 문항 '+answered+'/'+n}</span><span class="timer">⏱ <span id="tm">${mmss(run.sec)}</span></span></div>
+ <div class="nums" style="grid-template-columns:repeat(${Math.min(n,10)},minmax(0,1fr))">${run.ids.map((x,i)=>`<button class="num ${run.ans[x]!==undefined&&run.ans[x]!==''?'ans':''} ${i===run.i?'cur':''}" data-i="${i}" aria-label="${i+1}번">${Q.indexOf(QQ(x))+1}</button>`).join('')}</div>
+ <section class="card" id="qc"><p class="qno">${Q.indexOf(q)+1}번 · ${q.unit} · ${q.t==='mc'?'객관식':'단답형'}</p><div class="qt">${q.q}</div>
+ ${q.t==='mc'?`<div class="opts">${q.o.map((o,i)=>`<button class="opt ${a===i?'sel':''}" data-i="${i}">${'①②③④⑤'[i]}&nbsp; ${o}</button>`).join('')}</div>`
+ :`<div class="row"><input class="inp" id="na" inputmode="text" autocomplete="off" placeholder="답 입력" aria-label="답 입력" value="${a!==undefined?esc(a):''}"></div>
+  <div class="keys"><button class="key" data-k="-">−</button><button class="key" data-k="/">/</button><button class="key" data-k="del" aria-label="지우기">⌫</button></div><p class="note" id="nw" style="margin:6px 0 0"></p>`}
+ <div id="fb"></div>
+ <div class="nav"><button class="btn ghost" id="prev" ${run.i===0?'disabled':''}>← 이전</button>
+ ${run.i<n-1?'<button class="btn" id="next">다음 →</button>':`<button class="btn lime" id="sub">${run.practice?'끝내기':'제출하고 채점'}</button>`}</div>
+ ${run.practice&&!chk?'<button class="btn lime" id="chk" style="width:100%;margin-top:8px">채점하기</button>':''}
+ ${run.warn?`<div class="dlg">아직 답하지 않은 문항이 ${n-answered}개 있어요. 그래도 제출할까요?<div class="row" style="margin-top:8px"><button class="btn" id="yes">제출</button><button class="btn ghost" id="no">계속 풀기</button></div></div>`:''}
+ </section><button class="btn ghost" id="quit" style="min-height:40px">그만두기</button>`;
+ tex($('#qc'));
+ app.querySelectorAll('.num').forEach(b=>b.addEventListener('click',()=>{run.i=+b.dataset.i;run.warn=false;renderExam()}));
+ if(q.t==='mc')app.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{if(chk)return;run.ans[id]=+b.dataset.i;renderExam()}));
+ else{const na=$('#na');
+  const setv=v=>{run.ans[id]=v;const bad=v!==''&&isNaN(val(v));$('#nw').textContent=bad?'숫자, 음수(−), 분수(3/4)로만 입력해 주세요.':'';
+   app.querySelectorAll('.num')[run.i].classList.toggle('ans',v!=='')};
+  na.addEventListener('input',()=>setv(na.value.trim()));if(chk)na.disabled=true;
+  app.querySelectorAll('.key').forEach(k=>k.addEventListener('click',()=>{if(chk)return;const c=k.dataset.k;
+   na.value=c==='del'?na.value.slice(0,-1):(c==='-'&&na.value.startsWith('-')?na.value:c==='-'?'-'+na.value:na.value+c);setv(na.value.trim());na.focus()}));}
+ if(chk)showCheck(q);
+ const p=$('#prev');p&&p.addEventListener('click',()=>{run.i--;run.warn=false;renderExam();window.scrollTo(0,0)});
+ const nx=$('#next');nx&&nx.addEventListener('click',()=>{run.i++;run.warn=false;renderExam();window.scrollTo(0,0)});
+ const sb=$('#sub');sb&&sb.addEventListener('click',()=>{if(!run.practice&&answered<n){run.warn=true;renderExam();return}submit()});
+ const ys=$('#yes');ys&&ys.addEventListener('click',submit);const no=$('#no');no&&no.addEventListener('click',()=>{run.warn=false;renderExam()});
+ const ck=$('#chk');ck&&ck.addEventListener('click',()=>{if(run.ans[id]===undefined||run.ans[id]==='')return;run.checked[id]=true;renderExam()});
+ $('#quit').addEventListener('click',()=>{clearInterval(tick);run=null;render()});
+}
+const isRight=(q,a)=>q.t==='mc'?a===q.a:okNum(a,q.a);
+const ansText=(q,a)=>a===undefined||a===''?'무응답':q.t==='mc'?'①②③④⑤'[a]:esc(a);
+const solHTML=q=>`<div class="sol"><b>풀이</b><ol>${q.s.map(s=>`<li>${s}</li>`).join('')}</ol><p style="margin:6px 0 0"><b>정답</b> ${q.t==='mc'?'①②③④⑤'[q.a]+' '+q.o[q.a]:'$'+q.a+'$'}</p></div>`;
+function showCheck(q){const a=run.ans[q.id],ok=isRight(q,a);
+ if(q.t==='mc'){const bs=app.querySelectorAll('.opt');bs[q.a].classList.add('right');if(!ok&&a!==undefined)bs[a].classList.add('wrong')}
+ $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'✓ 정답이에요':'✗ 다시 확인해요'}</b>${solHTML(q)}</div>`;tex($('#fb'))}
+
+function submit(){clearInterval(tick);run.sec=Math.round((Date.now()-run.t0)/1000);run.done=true;run.warn=false;render();window.scrollTo(0,0)}
+function renderResult(){
+ const items=run.ids.map(id=>{const q=QQ(id),a=run.ans[id];return{id,unit:q.unit,ok:isRight(q,a),given:a===undefined?'':a}});
+ const score=items.filter(x=>x.ok).length,total=items.length;
+ if(!run.saved){run.saved=true;if(!run.retry){const rec={id:Date.now().toString(36),date:dstr(new Date()),ts:new Date().toISOString(),student:DB.name||'이름 없음',track:SET.track,setId:SET.id,score,total,sec:run.sec,items};DB.records.push(rec);persist();sync(rec)}}
+ const byU={};items.forEach(x=>{const u=byU[x.unit]=byU[x.unit]||{o:0,n:0};u.n++;if(x.ok)u.o++});
+ const wrong=items.filter(x=>!x.ok);
+ app.innerHTML=`<section class="card"><p class="note" style="margin:0 0 6px">${run.practice?'오답 다시 풀기 결과':'오늘의 테스트 결과'} ${run.retry?'<span class="pill g">연습 · 기록 안 됨</span>':'<span class="pill">기록 저장됨</span>'}</p>
+ <div class="row" style="align-items:flex-end;gap:14px"><div class="score">${score}<span style="font-size:24px;color:var(--sub)"> / ${total}</span></div><div class="note">${Math.round(score/total*100)}점 · 풀이 시간 ${mmss(run.sec)} · ${DB.name?esc(DB.name):'이름 없음'}</div></div>
+ <div style="margin-top:14px">${Object.entries(byU).map(([u,v])=>`<div class="unit"><span>${u}</span><div class="ub"><i style="width:${v.o/v.n*100}%"></i></div><b>${v.o}/${v.n}</b></div>`).join('')}</div>
+ <div class="row" style="margin-top:14px">${wrong.length?'<button class="btn lime" id="again">틀린 문제만 다시 풀기</button>':''}<button class="btn ghost" id="rec">내 기록 보기</button><button class="btn ghost" id="home">처음으로</button></div></section>
+ <section class="card" id="sols"><h2 style="font-size:19px">해설지</h2><p class="note" style="margin:0 0 6px">문항을 누르면 풀이가 펼쳐져요. 틀린 문항은 처음부터 펼쳐 두었어요.</p>
+ ${items.map(x=>{const q=QQ(x.id);return `<details class="rq" ${x.ok?'':'open'}><summary><span class="mk ${x.ok?'o':'x'}">${x.ok?'O':'X'}</span><span><b>${Q.indexOf(q)+1}번</b> <span class="note">${q.unit}</span><br><span class="note">내 답 ${ansText(q,run.ans[x.id])} · 정답 ${q.t==='mc'?'①②③④⑤'[q.a]:q.a}</span></span></summary><div class="qt" style="margin:10px 0 0;font-size:16px">${q.q}</div>${solHTML(q)}</details>`}).join('')}</section>`;
+ tex($('#sols'));
+ const ag=$('#again');ag&&ag.addEventListener('click',()=>startExam(wrong.map(x=>x.id),true));
+ $('#rec').addEventListener('click',()=>document.querySelector('[data-tab="records"]').click());
+ $('#home').addEventListener('click',()=>{run=null;render()});
+}
+
+/* ============ 내 기록 ============ */
+function monday(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x}
+function renderRecords(){
+ const recs=[...DB.records].sort((a,b)=>b.date.localeCompare(a.date));
+ let body='';
+ if(!recs.length)body='<p class="lead">아직 기록이 없어요. 오늘의 테스트를 제출하면 자동으로 쌓여요.</p>';
+ else if(recView==='day')body=recs.map(r=>`<div class="day"><b>${fmtD(r.date)}${r.demo?'<span class="demo">예시</span>':''}</b><div class="ub"><i style="width:${r.score/r.total*100}%"></i></div><span style="text-align:right">${r.score}/${r.total}<br><span class="note">${mmss(r.sec||0)}</span></span></div>`).join('');
+ else{const wk={};recs.forEach(r=>{const k=dstr(monday(parseD(r.date)));(wk[k]=wk[k]||[]).push(r)});
+  body=Object.keys(wk).sort().reverse().map(k=>{const rs=wk[k],m=parseD(k),e=new Date(m);e.setDate(m.getDate()+6);
+   const avg=Math.round(rs.reduce((t,r)=>t+r.score/r.total,0)/rs.length*100),avgT=Math.round(rs.reduce((t,r)=>t+(r.sec||0),0)/rs.length);
+   const u={};rs.forEach(r=>r.items.forEach(i=>{const x=u[i.unit]=u[i.unit]||{o:0,n:0};x.n++;if(i.ok)x.o++}));
+   return `<div style="padding:12px 0;border-top:1px solid var(--line)"><b>${m.getMonth()+1}/${m.getDate()} ~ ${e.getMonth()+1}/${e.getDate()}</b>${rs.some(r=>r.demo)?'<span class="demo">예시 포함</span>':''}
+   <div class="kpi"><div>테스트<b>${rs.length}회</b></div><div>평균 점수<b>${avg}</b></div><div>평균 시간<b>${mmss(avgT)}</b></div></div>
+   <p class="note" style="margin:0 0 4px">단원별 정답률</p>${Object.entries(u).sort((a,b)=>a[1].o/a[1].n-b[1].o/b[1].n).map(([n,v])=>`<div class="unit"><span>${n}</span><div class="ub"><i style="width:${v.o/v.n*100}%"></i></div><b>${Math.round(v.o/v.n*100)}%</b></div>`).join('')}</div>`}).join('')}
+ app.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">수학 기록 ${DB.name?'· '+esc(DB.name):''}</h2>
+ <div class="seg" role="group" aria-label="보기 단위"><button data-v="day" aria-pressed="${recView==='day'}">일별</button><button data-v="week" aria-pressed="${recView==='week'}">주별</button></div></div>${body}</section>
+ <section class="card"><p class="note" style="margin:0 0 10px">기록은 제출하면 자동 저장돼요. 시범 버전은 이 기기에 저장돼요.</p>
+ <div class="row"><button class="btn ghost" id="demo">예시 기록 채우기 (시연용)</button><button class="btn ghost" id="clr">기록 지우기</button></div>
+ ${showClear?`<div class="dlg">수학 기록을 모두 지울까요? 되돌릴 수 없어요.<div class="row" style="margin-top:8px"><button class="btn" id="yes" style="background:var(--red);color:#fff">지우기</button><button class="btn ghost" id="no">취소</button></div></div>`:''}</section>`;
+ app.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{recView=b.dataset.v;renderRecords()}));
+ $('#demo').addEventListener('click',()=>{DB.records=DB.records.filter(r=>!r.demo);let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const d=new Date();d.setHours(0,0,0,0);let k=0;while(k<9){d.setDate(d.getDate()-1);if(d.getDay()===0||d.getDay()===6)continue;k++;
+   const items=Q.map(q=>({id:q.id,unit:q.unit,ok:rnd()>(q.unit==='인수분해'?.55:q.unit==='곱셈 공식의 변형'?.45:.25)}));
+   DB.records.push({id:'demo'+k,date:dstr(d),demo:true,setId:'demo',score:items.filter(i=>i.ok).length,total:10,sec:900+Math.floor(rnd()*900),items})}
+  persist();renderRecords()});
+ $('#clr').addEventListener('click',()=>{showClear=true;renderRecords()});
+ if(showClear){$('#yes').addEventListener('click',()=>{DB.records=[];persist();showClear=false;renderRecords()});$('#no').addEventListener('click',()=>{showClear=false;renderRecords()})}
+}
+render();
+}
+</script>
+</body>
+</html>
