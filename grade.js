@@ -1,6 +1,9 @@
 /* 뿌리온 데일리: 학년 선택(세 과목 공통) + 복사·인쇄 방지 */
 (function(){
- var GKEY='ppurion_grade';
+ /* 과목마다 학년을 따로 기억 (국어만, 수학만 듣는 학생도 있으므로) */
+ var path=location.pathname;
+ var SUBJ=/korean/.test(path)?'ko':/math/.test(path)?'ma':'en';
+ var GKEY='ppurion_grade_'+SUBJ;
  var GRADES=['중1','중2','중3','고1','고2','고3'];
  window.PPU_GRADES=GRADES;
  window.ppuGetGrade=function(){try{var g=localStorage.getItem(GKEY);return GRADES.indexOf(g)>=0?g:''}catch(e){return ''}};
@@ -13,7 +16,7 @@
  };
  /* 학년을 아직 고르지 않았을 때 보여 줄 안내 카드 */
  window.ppuGradeCard=function(app,onPick){
-  app.innerHTML='<section class="card"><h2>학년을 먼저 골라 주세요</h2><p class="lead">한 번 고르면 국어·영어·수학 모두 내 학년 문제로 열리고, 다음에도 기억해요.</p><div class="gpick">'+GRADES.map(function(g){return '<button type="button" class="btn ghost gp">'+g+'</button>'}).join('')+'</div></section>';
+  app.innerHTML='<section class="card"><h2>학년을 먼저 골라 주세요</h2><p class="lead">이 과목은 고른 학년 문제로 열리고, 다음 접속 때도 기억해요. 다른 과목은 그 과목에서 따로 골라요.</p><div class="gpick">'+GRADES.map(function(g){return '<button type="button" class="btn ghost gp">'+g+'</button>'}).join('')+'</div></section>';
   Array.prototype.forEach.call(app.querySelectorAll('.gp'),function(b){b.addEventListener('click',function(){ppuSetGrade(b.textContent);onPick(b.textContent)})});
  };
  /* 문제 복사·인쇄·저장 방지 (입력 칸은 예외) */
