@@ -99,7 +99,7 @@ var API='https://script.google.com/macros/s/AKfycbylrIw-6sXtMfcQ2JR0He5ejlAESVT3
 var GRADES=['예비 중1','예비 중2','예비 중3','예비 고1','예비 고2','예비 고3'];
 var SUBJ=[{k:'ko',n:'국어',d:'어휘 · 문법 · 문학 · 비문학'},{k:'en',n:'영어',d:'어휘 · 문법 · 독해'},{k:'ma',n:'수학',d:'직전 학년 과정 진단'}];
 var NUM=['①','②','③','④','⑤','⑥'];
-var OPEN=new Date('2027-01-01T00:00:00+09:00').getTime();
+var OPEN=new Date('2026-12-27T00:00:00+09:00').getTime();
 var app=document.getElementById('app');
 var S={code:'',name:'',grade:'',done:{}};
 var T=null; // 진행 중 시험
@@ -128,38 +128,48 @@ function home(msg){
  T=null;top0();
  app.innerHTML='<section class="card"><h1>뿌리온 무료 레벨테스트</h1>'+
  '<p class="lead">새 학년에 맞춘 국어 · 영어 · 수학 진단 테스트예요. 기초부터 고난도 문항까지 섞여 있어 지금 실력을 정확하게 확인할 수 있어요.</p>'+
- '<ul class="pts"><li>학년별로 다른 문제, 과목마다 30~50분 제한 시간</li><li>과목별로 한 번씩 응시할 수 있어요 (원하는 과목만 봐도 돼요)</li><li>영역별·난이도별 분석 리포트는 원장님이 학부모님께 직접 보내 드려요</li></ul></section>'+
- '<section class="card"><h2>응시 신청</h2><form id="f" novalidate>'+
- '<div class="row2"><label class="f">지역<input class="in-f" name="region" placeholder="예: 용인시 수지구" maxlength="30" autocomplete="off"></label>'+
- '<label class="f">학교<input class="in-f" name="school" placeholder="지금 다니는 학교" maxlength="30" autocomplete="off"></label></div>'+
+ '<ul class="pts"><li>아래 신청서를 남겨 주시면 원장님이 순서대로 직접 연락드려요</li><li>통화로 학생 상황을 듣고, 응시 코드와 함께 테스트를 안내해 드려요</li><li>테스트 후 영역별·난이도별 분석 결과로 학부모님과 상담해 드려요</li></ul></section>'+
+ '<section class="card"><h2>레벨테스트 신청</h2><form id="f" novalidate>'+
+ '<div class="row2"><label class="f">학교<input class="in-f" name="school" placeholder="지금 다니는 학교" maxlength="30" autocomplete="off"></label>'+
+ '<label class="f">지역 <span style="font-weight:400;color:#888">(선택)</span><input class="in-f" name="region" placeholder="예: 용인시 기흥구" maxlength="30" autocomplete="off"></label></div>'+
  '<div class="row2"><label class="f">새 학년 (2027년)<select class="in-f" name="grade"><option value="">선택해 주세요</option>'+GRADES.map(function(g){return '<option>'+g+'</option>'}).join('')+'</select></label>'+
  '<label class="f">학생 이름<input class="in-f" name="name" placeholder="홍길동" maxlength="20" autocomplete="off"></label></div>'+
  '<label class="f">학부모 연락처<input class="in-f" name="phone" type="tel" inputmode="tel" placeholder="010-1234-5678" maxlength="13" autocomplete="off"></label>'+
  '<input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">'+
  '<div class="agree"><details><summary>개인정보 수집·이용 안내 (펼쳐 보기)</summary>'+
- '<p>• 수집 항목: 지역, 학교, 새 학년, 학생 이름, 학부모 연락처<br>• 이용 목적: 레벨테스트 진행, 결과 리포트 안내, 수강 상담<br>• 보유 기간: 신청일로부터 1년 (요청 시 즉시 삭제)<br>• 동의하지 않을 수 있으며, 이 경우 레벨테스트 응시가 제한돼요.</p></details>'+
+ '<p>• 수집 항목: 학교, 새 학년, 학생 이름, 학부모 연락처, 지역(선택)<br>• 이용 목적: 레벨테스트 안내 연락, 테스트 진행, 결과 안내, 수강 상담<br>• 보유 기간: 신청일로부터 1년 (요청 시 즉시 삭제)<br>• 동의하지 않을 수 있으며, 이 경우 레벨테스트 응시가 제한돼요.</p></details>'+
  '<label><input type="checkbox" name="agree"> 학부모(법정대리인)로서 위 개인정보 수집·이용에 동의합니다.</label></div>'+
  '<div class="err" id="err">'+esc(msg||'')+'</div>'+
- '<button class="btn wide" id="go">응시 코드 받고 시작하기</button></form>'+
- '<p style="margin:14px 0 0;text-align:center"><button class="link" id="have">이미 응시 코드가 있어요</button></p></section>';
+ '<button class="btn wide" id="go">레벨테스트 신청하기</button></form>'+
+ '<p style="margin:14px 0 0;text-align:center"><button class="link" id="have">원장님께 응시 코드를 받았어요</button></p></section>';
  var f=document.getElementById('f');
  f.phone.addEventListener('input',function(){var d=f.phone.value.replace(/\D/g,'').slice(0,11);f.phone.value=d.length>7?d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4):d.length>3?d.slice(0,3)+'-'+d.slice(3):d});
  f.addEventListener('submit',function(e){e.preventDefault();
-  var data={region:f.region.value.trim(),school:f.school.value.trim(),grade:f.grade.value,name:f.name.value.trim(),phone:f.phone.value,agree:f.agree.checked,hp:f.company.value};
+  var data={region:f.region.value.trim()||'-',school:f.school.value.trim(),grade:f.grade.value,name:f.name.value.trim(),phone:f.phone.value,agree:f.agree.checked,hp:f.company.value};
   var err=document.getElementById('err');
-  if(!data.region||!data.school||!data.grade||!data.name||!data.phone){err.textContent='빈칸을 모두 채워 주세요.';return}
+  if(!data.school||!data.grade||!data.name||!data.phone){err.textContent='빈칸을 모두 채워 주세요.';return}
   if(!/^01[016789]\d{7,8}$/.test(data.phone.replace(/\D/g,''))){err.textContent='학부모 연락처를 다시 확인해 주세요.';return}
   if(!data.agree){err.textContent='개인정보 수집·이용에 동의해 주세요.';return}
   var b=document.getElementById('go');b.disabled=true;b.textContent='확인 중…';err.textContent='';
-  api('reg',data).then(function(r){if(!r.ok){b.disabled=false;b.textContent='응시 코드 받고 시작하기';err.textContent=r.msg||'다시 시도해 주세요.';return}
-   S.code=r.code;S.name=r.name;S.grade=r.grade;S.done=r.done||{};save();subjects(r.again?'이미 신청한 정보가 있어서 같은 응시 코드로 이어서 볼 수 있어요.':'');});
+  api('reg',data).then(function(r){if(!r.ok){b.disabled=false;b.textContent='레벨테스트 신청하기';err.textContent=r.msg||'다시 시도해 주세요.';return}
+   S={code:'',done:{}};save();applied(r.name||data.name,r.again);});
  });
  document.getElementById('have').addEventListener('click',codeLogin);
 }
 
+function applied(name,again){
+ top0();
+ app.innerHTML='<section class="card"><h1>신청이 완료되었어요</h1>'+
+ '<p class="lead">'+esc(name)+' 학생의 레벨테스트 신청을 받았어요.'+(again?' (이미 신청하신 정보가 있어요)':'')+'</p>'+
+ '<ul class="pts"><li>원장님이 신청 순서대로 학부모님께 직접 전화드려요</li><li>통화 후 응시 코드와 테스트 방법을 안내해 드려요</li><li>안내받은 코드로 이 페이지에서 테스트를 보시면 돼요</li></ul>'+
+ '<p class="note">연락이 늦어지면 홈페이지(ppurion.com) 문의 또는 당근 ‘뿌리온’으로 메시지 남겨 주세요.</p>'+
+ '<button class="btn wide ghost" id="back">처음 화면으로</button></section>';
+ document.getElementById('back').addEventListener('click',function(){home()});
+}
+
 function codeLogin(msg){
  top0();
- app.innerHTML='<section class="card"><h2>응시 코드로 들어가기</h2><p class="lead">신청할 때 받은 6자리 코드를 입력해 주세요.</p>'+
+ app.innerHTML='<section class="card"><h2>응시 코드로 들어가기</h2><p class="lead">원장님이 안내해 드린 6자리 응시 코드를 입력해 주세요.</p>'+
  '<form id="f"><input class="in-f" name="code" maxlength="6" placeholder="예: A1B2C3" autocomplete="off" autocapitalize="characters" style="letter-spacing:4px;font-weight:800;text-transform:uppercase">'+
  '<div class="err" id="err">'+esc(typeof msg==='string'?msg:'')+'</div><button class="btn wide" id="go">들어가기</button></form>'+
  '<p style="margin:14px 0 0;text-align:center"><button class="link" id="back">처음 신청하기</button></p></section>';
