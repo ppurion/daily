@@ -101,9 +101,9 @@ function draw(){
   L.innerHTML='<table><tr><th>코드</th><th>학생</th><th>학교·학년</th><th>연락처</th><th>테스트 / 결과 (누르면 분석지)</th><th>발급</th><th></th></tr>'+DATA.codes.map(function(c){
    return '<tr><td class="code">'+esc(c.code)+'</td><td><b>'+esc(c.name)+'</b>'+(c.memo?'<div class="muted">'+esc(c.memo)+'</div>':'')+'</td><td>'+esc(c.school)+'<br><span class="muted">'+esc(c.grade)+'</span></td><td>'+esc(c.phone)+'</td><td>'+
    c.tests.map(function(k){var r=c.res[k];return r?'<span class="pill done" data-c="'+esc(c.code)+'" data-k="'+k+'">'+esc(tname(k))+' · '+r.score+'점 '+esc(String(r.level).slice(0,3))+'</span>':'<span class="pill wait">'+esc(tname(k))+' · 미응시</span>'}).join('<br>')+
-   '</td><td class="muted">'+dt(c.at)+'</td><td>'+(Object.keys(c.res).length?'':'<button class="btn sm ghost" data-del="'+esc(c.code)+'">삭제</button>')+'</td></tr>'}).join('')+'</table>';
+   '</td><td class="muted">'+dt(c.at)+'</td><td><button class="btn sm ghost" data-del="'+esc(c.code)+'">삭제</button></td></tr>'}).join('')+'</table>';
   [].forEach.call(L.querySelectorAll('[data-k]'),function(p){p.addEventListener('click',function(){report(p.getAttribute('data-c'),p.getAttribute('data-k'))})});
-  [].forEach.call(L.querySelectorAll('[data-del]'),function(b){b.addEventListener('click',function(){var c=b.getAttribute('data-del');if(b.textContent!=='정말 삭제?'){b.textContent='정말 삭제?';return}api('delete',{code:c}).then(load)})});
+  [].forEach.call(L.querySelectorAll('[data-del]'),function(b){b.addEventListener('click',function(){var c=b.getAttribute('data-del');if(b.textContent!=='정말 삭제?'){b.textContent='정말 삭제?';b.title='코드와 응시 기록이 모두 지워져요';return}api('delete',{code:c}).then(load)})});
  }else{
   if(!DATA.inq.length){L.innerHTML='<p class="muted">레벨테스트 페이지에서 들어온 연락 요청이 없어요.</p>';return}
   L.innerHTML='<table><tr><th>신청</th><th>학생</th><th>학교·학년</th><th>연락처</th><th>지역</th><th>상태</th><th></th></tr>'+DATA.inq.map(function(q){
@@ -119,11 +119,12 @@ function report(code,k){
  rep.style.display='block';main.style.display='none';rep.innerHTML='<p class="muted" style="text-align:center;padding:40px">분석지를 만드는 중…</p>';window.scrollTo(0,0);
  api('report',{code:code,k:k}).then(function(r){if(!r.ok){rep.innerHTML='<p class="err" style="text-align:center">'+esc(r.msg)+'</p>';return}rep.innerHTML=build(r);
   document.getElementById('bk').addEventListener('click',function(){rep.style.display='none';main.style.display=''});
-  document.getElementById('pr').addEventListener('click',function(){window.print()})})}
+  document.getElementById('pr').addEventListener('click',function(){window.print()});
+  var rs=document.getElementById('rs');rs.addEventListener('click',function(){if(rs.textContent!=='결과가 지워져요. 진행할까요?'){rs.textContent='결과가 지워져요. 진행할까요?';return}api('reset',{code:code,k:k}).then(function(x){rep.style.display='none';main.style.display='';load()})})})}
 function build(r){
  var T=r.test,it=r.items,n=it.length;
  var areas={},diffs={'하':[0,0],'중':[0,0],'상':[0,0]},types={mc:[0,0],sa:[0,0]},blank=0;
- it.forEach(function(q){(areas[q.a]=areas[q.a]||[0,0]);areas[q.a][1]++;if(q.ok)areas[q.a][0]++;diffs[q.d][1]++;if(q.ok)diffs[q.d][0]++;types[q.t][1]++;if(q.ok)types[q.t][0]++;if(q.blank)blank++});
+ it.forEach(function(q){var G=q.g||q.a;(areas[G]=areas[G]||[0,0]);areas[G][1]++;if(q.ok)areas[G][0]++;diffs[q.d][1]++;if(q.ok)diffs[q.d][0]++;types[q.t][1]++;if(q.ok)types[q.t][0]++;if(q.blank)blank++});
  var arr=Object.keys(areas).map(function(a){return{a:a,r:areas[a][0],n:areas[a][1],p:pct(areas[a][0],areas[a][1])}});
  var weak=arr.filter(function(x){return x.p<60}).sort(function(a,b){return a.p-b.p});
  var strong=arr.filter(function(x){return x.p>=80}).sort(function(a,b){return b.p-a.p});
@@ -140,7 +141,7 @@ function build(r){
  if(types.sa[1]){var sp=pct(types.sa[0],types.sa[1]);if(sp<pct(types.mc[0],types.mc[1])-20)lines.push('서술형('+(T.subject==='수학'?'직접 계산':'직접 쓰기')+') 정답률이 '+sp+'%로 객관식보다 낮아요. 보기 없이 스스로 '+(T.subject==='수학'?'끝까지 계산하는':'문장을 만드는')+' 힘을 길러야 해요.');}
  if(blank>=3)lines.push('빈칸으로 둔 문항이 '+blank+'개 있어요. 시간 배분 또는 해당 개념 미학습 여부를 상담에서 확인해 주세요.');
  if(r.mins&&T.time&&r.mins<T.time*0.4&&r.score<70)lines.push('제한 시간 '+T.time+'분 중 '+r.mins+'분 만에 제출했어요. 충분히 고민하지 않고 푼 문항이 있을 수 있어요.');
- var html='<div class="rpbar noprint"><button class="btn ghost" id="bk">← 목록</button><button class="btn" id="pr">인쇄 / PDF 저장</button></div><div class="rp">'+
+ var html='<div class="rpbar noprint"><button class="btn ghost" id="bk">← 목록</button><button class="btn" id="pr">인쇄 / PDF 저장</button><span style="flex:1"></span><button class="btn ghost" id="rs">이 테스트 재응시 허용</button></div><div class="rp">'+
  '<div class="hd"><div><div class="muted">레벨테스트 분석지 · 원장용</div><h1>'+esc(T.subject)+' · '+esc(T.cls)+'</h1></div><div class="lg">뿌리<i>온</i></div></div>'+
  '<div class="kv"><div><b>학생</b>'+esc(r.student.name)+'</div><div><b>학교 · 학년</b>'+esc(r.student.school||'-')+' · '+esc(r.student.grade||'-')+'</div><div><b>응시 코드</b>'+esc(r.student.code)+'</div><div><b>응시일 · 소요</b>'+dt(r.submitted)+' · '+esc(r.mins)+'분 / '+T.time+'분</div></div>'+
  '<div class="sum"><div class="box"><div class="t">점수</div><div class="v">'+r.score+'<small>점 / 100</small></div><div class="muted">'+r.right+' / '+n+' 문항 정답 · 빈칸 '+blank+'</div></div>'+
@@ -156,7 +157,7 @@ function build(r){
  (rec[2]?'<p><b>단계 진단</b> · '+esc(rec[2])+'</p>':'')+'</div>'+
  '<h3>반 편성 · 학습 추천</h3><div class="rec">'+esc(rec[3]||'')+'</div>'+
  (weak.length?'<div class="rec" style="background:#fff;border-left-color:var(--red)">우선 보완: '+weak.slice(0,3).map(function(x){return esc(x.a)}).join(' → ')+' 순서로 첫 4주 집중 관리를 권해요.</div>':'')+
- '<h3>틀리거나 비운 문항</h3>'+(it.some(function(q){return !q.ok})?'<table class="wrong"><tr><th style="width:34px">번호</th><th style="width:90px">영역 · 난도</th><th>문항</th><th style="width:70px">학생 답</th><th style="width:80px">정답</th></tr>'+
+ '<h3>틀리거나 비운 문항</h3>'+(it.some(function(q){return !q.ok})?'<table class="wrong"><tr><th style="width:34px">번호</th><th style="width:100px">세부 개념 · 난도</th><th>문항</th><th style="width:70px">학생 답</th><th style="width:80px">정답</th></tr>'+
  it.filter(function(q){return !q.ok}).map(function(q){return '<tr><td>'+q.n+'</td><td>'+esc(q.a)+'<br>'+esc(q.d)+'</td><td>'+esc(q.q)+'<div class="muted">'+esc(q.e)+'</div></td><td>'+(q.blank?'<span class="muted">빈칸</span>':esc(q.mine))+'</td><td><b>'+esc(q.ans)+'</b></td></tr>'}).join('')+'</table>':'<p class="muted">모든 문항을 맞혔어요.</p>')+
  '<p class="muted" style="margin-top:18px;border-top:1px solid #ddd;padding-top:8px">이 분석지는 원장 상담용 내부 자료예요. · 뿌리온 ppurion.com</p></div>';
  return html;
