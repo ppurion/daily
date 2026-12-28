@@ -136,7 +136,7 @@ function build(r){
  lines.push('전체 '+n+'문항 중 '+r.right+'문항을 맞혀 '+r.score+'점, <b>'+esc(r.level)+'</b>에 해당해요.');
  if(dP('하')<80)lines.push('기본(하) 문항 정답률이 '+dP('하')+'%로, 개념·기초 지식부터 다시 다질 필요가 있어요.');
  else if(dP('중')<60)lines.push('기본 문항은 안정적('+dP('하')+'%)이지만 중간 난도 정답률이 '+dP('중')+'%로, 개념을 문제에 적용하는 연습이 부족해요.');
- else if(dP('상')<50)lines.push('기본·중간 문항은 잘 해결하지만 고난도 정답률이 '+dP('상')+'%로, 복합 사고와 서술형 정확도를 끌어올리는 것이 다음 단계예요.');
+ else if(dP('상')<70)lines.push('기본·중간 문항은 잘 해결하지만 고난도 정답률이 '+dP('상')+'%로, 복합 사고와 서술형 정확도를 끌어올리는 것이 다음 단계예요.');
  else lines.push('난도별로 고르게 정답률이 높아 심화 과정으로 바로 들어갈 수 있는 수준이에요.');
  if(types.sa[1]){var sp=pct(types.sa[0],types.sa[1]);if(sp<pct(types.mc[0],types.mc[1])-20)lines.push('서술형('+(T.subject==='수학'?'직접 계산':'직접 쓰기')+') 정답률이 '+sp+'%로 객관식보다 낮아요. 보기 없이 스스로 '+(T.subject==='수학'?'끝까지 계산하는':'문장을 만드는')+' 힘을 길러야 해요.');}
  if(blank>=3)lines.push('빈칸으로 둔 문항이 '+blank+'개 있어요. 시간 배분 또는 해당 개념 미학습 여부를 상담에서 확인해 주세요.');
@@ -156,7 +156,7 @@ function build(r){
  (weak.length?'<p><b>취약 영역</b> · '+weak.map(function(x){return '<span style="color:var(--red);font-weight:700">'+esc(x.a)+' ('+x.p+'%)</span>'}).join(', ')+'</p>':'<p><b>취약 영역</b> · 60% 미만 영역이 없어요.</p>')+
  (rec[2]?'<p><b>단계 진단</b> · '+esc(rec[2])+'</p>':'')+'</div>'+
  '<h3>반 편성 · 학습 추천</h3><div class="rec">'+esc(rec[3]||'')+'</div>'+
- (weak.length?'<div class="rec" style="background:#fff;border-left-color:var(--red)">우선 보완: '+weak.slice(0,3).map(function(x){return esc(x.a)}).join(' → ')+' 순서로 첫 4주 집중 관리를 권해요.</div>':'')+
+ (weak.length?'<div class="rec" style="background:#fff;border-left-color:var(--red)">우선 보완: '+(weak.length>1?weak.slice(0,3).map(function(x){return esc(x.a)}).join(' → ')+' 순서로':esc(weak[0].a)+' 영역을')+' 첫 4주 집중 관리하길 권해요.</div>':'')+
  '<h3>틀리거나 비운 문항</h3>'+(it.some(function(q){return !q.ok})?'<table class="wrong"><tr><th style="width:34px">번호</th><th style="width:100px">세부 개념 · 난도</th><th>문항</th><th style="width:70px">학생 답</th><th style="width:80px">정답</th></tr>'+
  it.filter(function(q){return !q.ok}).map(function(q){return '<tr><td>'+q.n+'</td><td>'+esc(q.a)+'<br>'+esc(q.d)+'</td><td>'+esc(q.q)+'<div class="muted">'+esc(q.e)+'</div></td><td>'+(q.blank?'<span class="muted">빈칸</span>':esc(q.mine))+'</td><td><b>'+esc(q.ans)+'</b></td></tr>'}).join('')+'</table>':'<p class="muted">모든 문항을 맞혔어요.</p>')+
  '<p class="muted" style="margin-top:18px;border-top:1px solid #ddd;padding-top:8px">이 분석지는 원장 상담용 내부 자료예요. · 뿌리온 ppurion.com</p></div>';
